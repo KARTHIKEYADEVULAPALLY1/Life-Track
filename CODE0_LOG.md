@@ -60,3 +60,12 @@
   "If-None-Match: *" with a 304. Code0 confirmed the 304 over HTTP through the Vite proxy but could not run a
   browser on this machine, so the on-screen check was mine
 - What I verified: hard refresh shows "Connected", server logs 200, new test passes
+
+## 9. Authentication and onboarding (tests written first)
+- What Code0 produced: register/login/logout, httpOnly cookie sessions, onboarding with presets, route guards, 108 tests
+- How it was verified: a Test Writer agent drafted tests from API.md before the code existed; PR and Security Reviewers then read the result
+- Bugs caught: the Reminder model rejected all non-medicine reminders (caught by tests); partial settings save reset meal times; presets could be created twice on a retry; onboarding got stuck after a 409
+- Decision: bcryptjs instead of bcrypt to avoid Windows blocking native files
+- Note: CodeZero committed all 7 auth tasks as one commit (1e0dbf3, 55 files)
+- Open: npm audit shows 2 critical advisories in the MongoDB driver used by Mongoose 8; upgrading to Mongoose 9 next
+- What I verified: registered, onboarded, logged out and in, checked the 18+ and duplicate-email errors in the browser
