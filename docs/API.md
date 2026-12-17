@@ -135,7 +135,7 @@ The full `.env.example` is in ARCHITECTURE.md. The client needs no environment v
 
 **PATCH /api/users/me** — request `{ "attendanceThreshold": 80 }`; response `data.user`, message `"Settings saved"`. Turning a profile on for the first time creates its presets; turning one off deletes nothing.
 
-**DELETE /api/users/me** *(lowest priority)* — request `{ "password": "correct-horse-42" }` (wrong password: 401). Deletes the user and every document they own. Response `{ "success": true, "data": null, "message": "Account deleted" }`.
+**DELETE /api/users/me** *(lowest priority)* — request `{ "confirmEmail": "asha@example.com" }`, which must equal the account's email (otherwise 400), matching the typed confirmation in DESIGN.md. Deletes the user and every document they own. Response `{ "success": true, "data": null, "message": "Account deleted" }`.
 
 ## 4. Habits and Logs
 

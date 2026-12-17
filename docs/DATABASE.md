@@ -255,7 +255,7 @@ Each index exists for a query the app actually runs.
 | AttendanceRecord | `{ user: 1, subject: 1 }` | No | Per-subject statistics |
 | Exam | `{ user: 1, date: 1 }` | No | Upcoming exams in date order |
 
-The unique indexes also make double taps safe: two identical requests cannot create two rows. Indexes are built at start-up in development and by the seed/setup script in production.
+The unique indexes also make double taps safe: two identical requests cannot create two rows. Mongoose creates the indexes when the server starts; at this data size that is fast enough for production too.
 
 ## 5. Ownership Rules
 
