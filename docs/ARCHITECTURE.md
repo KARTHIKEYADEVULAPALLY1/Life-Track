@@ -6,16 +6,16 @@ How the system is put together. Product rules: [PRD.md](PRD.md). Look and UX: [D
 
 ```mermaid
 flowchart LR
-    B[Browser: React app] -- "/api, cookie" --> E[Express server]
-    E --> M[(MongoDB Atlas)]
-    E -- "prescription file, 20 s limit" --> G[Google Gemini API]
+    B["Browser: React app"] -- "/api, cookie" --> E["Express server"]
+    E --> M[("MongoDB Atlas")]
+    E -- "prescription file, 20 s limit" --> G["Google Gemini API"]
 ```
 
 ## 1. Tech Stack
 
 | Part | Choice | Why |
 |---|---|---|
-| Language | JavaScript, Node.js 20 LTS or newer | One language on both sides; no build step for the server; fits 72 hours |
+| Language | JavaScript, Node.js 22 or newer (use a release still in long-term support) | One language on both sides; no build step for the server; fits 72 hours |
 | Frontend | React with Vite, react-router-dom | Fast dev server, simple routing, proxy to the API in development |
 | Styling | Plain CSS: variables + CSS modules | Required by DESIGN.md; no UI framework to learn or fight |
 | Charts | recharts | Only for the should-have weekly report; added when F8 is built |
@@ -34,7 +34,7 @@ Deliberately not used: TypeScript, a state-management library, an HTTP client li
 
 ## 2. Backend Architecture
 
-One Express app, four layers. A request only moves downward.
+One Express app, layered as routes → controllers → services and utils → models. A request only moves downward.
 
 | Layer | Does | Must not |
 |---|---|---|
@@ -129,7 +129,7 @@ Life-Track/
 3. Auth and validation as above.
 4. The attendance service:
    - loads the slot filtered by id **and** user (404 otherwise);
-   - rejects a future date, a date whose weekday does not match the slot, or a date inside one of the user's holidays (422);
+   - rejects a date whose weekday does not match the slot, or a date inside one of the user's holidays (422); a future date has already been stopped by validation (400);
    - upserts the AttendanceRecord for that slot and date, copying the subject from the slot; a `null` status deletes it.
 5. The response confirms the status. Percentages are not stored: the next read of the statistics recomputes them from the records.
 6. On failure the client reverts and shows an error toast.
@@ -147,7 +147,7 @@ Life-Track/
 
 **Review (in the browser)**
 
-7. The Review screen shows one editable card per medicine. The user can edit, remove or add rows. The draft lives only in the page's state; leaving the page discards it.
+7. The Review screen shows one editable card per medicine. The user can edit, remove or add rows. The draft lives only in the page's state; leaving the page discards it. When a row is added by hand, or its frequency or food timing changes, the client asks `GET /api/medical/suggest-times` for the clock times, so the meal-time conversion exists only on the server.
 
 **Confirm (the only step that saves)**
 
@@ -164,7 +164,7 @@ Life-Track/
 - **Token:** a JWT signed with `JWT_SECRET` (HS256) holding only the user id, valid 7 days. No refresh tokens in the MVP.
 - **Cookie:** name `lt_session`, `httpOnly`, `sameSite=lax`, `secure` in production, path `/`, 7-day lifetime. JavaScript in the page cannot read it.
 - **One origin:** in development the Vite dev server proxies `/api` to Express; in production Express serves the built app. The app and the API always share an origin, so there is no CORS configuration at all.
-- **Auth middleware:** on every route except register, login, logout and health it verifies the token, loads the user and attaches it to the request. Missing, invalid or expired → 401.
+- **Auth middleware:** on every route except register, login, logout and health it verifies the token, loads the user and attaches it to the request. Missing, invalid or expired → 401. Logout and health are two small exceptions to the PRD's "every route except register and login": logout only clears the cookie (so an expired session can still log out) and health returns a fixed "ok"; neither reads nor changes any user data.
 - **Logout:** clears the cookie.
 - **Every query is scoped to the signed-in user.** Services receive the user id as an argument and include it in every filter; they never look a document up by id alone, and never take a user id from the request. Someone else's document is indistinguishable from a missing one (404). The full rules are in DATABASE.md section 5.
 - **There is one role.** No admin routes exist.
@@ -182,13 +182,14 @@ Life-Track/
 | `AppError` | Its own status and message |
 | express-validator failures | 400 with `data.fields` |
 | Mongoose validation or cast error | 400 |
-| Duplicate key from a unique index | 409 |
+| Duplicate key from a unique index | 409 (the one-tap upserts for habit logs, reminder events and attendance retry once instead, so a double tap never returns 409) |
 | Token missing, invalid or expired | 401 |
 | multer file too large; JSON body too large | 413 |
+| Other upload errors (no file, more than one file); malformed JSON | 400 |
 | Rate limit reached | 429 |
 | Gemini failure or timeout | 502 |
 | Unknown `/api` route | 404 |
-| Anything else | 500 with a generic message; the real error is logged on the server only |
+| Anything else | 500 with a generic message; the error's name, message and stack are logged on the server only, never request values or Gemini responses |
 
 Stack traces and internal messages never reach the client in production. The client shows `message` as is, so every message is written for the user.
 
@@ -207,7 +208,7 @@ Stack traces and internal messages never reach the client in production. The cli
 **AI output is untrusted input.** Before it is returned as a draft:
 
 1. Parse it as JSON; reject anything that is not the expected shape.
-2. Check each row against the same limits as the confirm endpoint: name required and 1–80 characters, frequency 1–4, duration 1–365 or unknown, food timing one of three values, notes at most 500 characters.
+2. Check each row against the draft limits in API.md section 12: name required and 1–80 characters, dose at most 40, frequency 1–4, duration 1–365 or unknown, food timing one of `before`, `after`, `bedtime`, `none`, notes at most 500 characters.
 3. Drop rows that fail; keep at most 20. No rows left counts as "nothing readable".
 4. Return plain text fields only. The client renders them as text, never as HTML.
 
@@ -259,7 +260,7 @@ Other points:
 
 - **Cross-site requests:** the cookie is `sameSite=lax`, every change needs POST, PUT, PATCH or DELETE, and no GET changes anything, so another site cannot make a signed-in browser change data.
 - **Uploads:** memory only, one file, 5 MB, type confirmed from the file's bytes, never served back, never stored.
-- **Logs:** method, path, status and duration. No bodies, cookies, medicine names or file contents.
+- **Logs:** requests as method, path, status and duration; errors as name, message and stack. No bodies, cookies, medicine names, file contents or Gemini responses.
 - **Passwords:** 8–72 characters (bcrypt ignores anything beyond 72 bytes), bcrypt cost 12.
 - **Not covered in the MVP:** email verification, password reset, account lockout beyond the login rate limit, audit logs.
 

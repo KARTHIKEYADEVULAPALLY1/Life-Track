@@ -36,7 +36,7 @@ On a validation error (400), `data` lists the fields:
 |---|---|---|
 | 400 | Validation failed | Missing, malformed or out-of-range input; age not confirmed; no file attached |
 | 401 | Not signed in | No cookie, expired or invalid cookie, wrong email or password |
-| 404 | Not found | Unknown id, or an id owned by another user; unknown route |
+| 404 | Not found | Unknown id, or an id owned by another user; unknown route; a feature whose profile is switched off |
 | 409 | Conflict | Email already registered; duplicate subject name; onboarding already completed |
 | 413 | Too large | Uploaded file over 5 MB; JSON body over 100 kB |
 | 422 | Cannot be processed | Well-formed but not possible: unsupported file type, nothing readable in the document, a date that is a holiday or the wrong weekday for the class, a time that is not an occurrence of the reminder |
@@ -124,7 +124,7 @@ The full `.env.example` is in ARCHITECTURE.md. The client needs no environment v
 **PUT /api/users/me/onboarding** — saves meal times and profiles, creates the presets for the chosen profiles, sets `onboardingCompleted`. 409 if already completed.
 
 ```json
-{ "mealTimes": { "breakfast": "08:00", "lunch": "13:30", "dinner": "20:30" }, "profiles": ["student", "fitness"] }
+{ "mealTimes": { "breakfast": "08:00", "lunch": "13:00", "dinner": "20:00" }, "profiles": ["student", "fitness"] }
 ```
 
 ```json
@@ -150,7 +150,7 @@ The full `.env.example` is in ARCHITECTURE.md. The client needs no environment v
 
 **Validation.** `name` 1–60. `unit` 1–20. `dailyTarget` number greater than 0, max 10000. `active` boolean. `delta` a non-zero number between −1000 and 1000. `count` 0–100000. `date` a real date, not in the future. `:id` a valid id (otherwise 400).
 
-**GET /api/habits** — active habits with today's count and the current streak. Optional `?date=YYYY-MM-DD`.
+**GET /api/habits** — active habits with today's count and the current streak. Optional `?date=YYYY-MM-DD`; `?includeInactive=true` also returns habits switched off.
 
 ```json
 {
@@ -197,7 +197,7 @@ Streak: the number of consecutive days, ending today if today's target is met an
 
 **Validation.** `title` 1–80. `category` one of `medicine`, `skincare`, `haircare`, `gym`, `booking`, `other`. `type` `recurring` or `oneTime`. Recurring needs `timesOfDay` (1–6 unique `"HH:mm"`), `daysOfWeek` (1–7 unique numbers 0–6, 0 = Sunday), `startDate`, and optionally `endDate` not before `startDate`. One-time needs `oneTimeAt` (ISO moment). `notes` max 500. `medicine` is required when `category` is `medicine` and rejected otherwise: `dose` max 40, `tabletsPerIntake` 0.25–20, `stockCount` 0–10000 or null, `stockWarningDays` integer 1–30. `type` cannot be changed after creation. Event `status` is `done`, `skipped` or `pending`.
 
-**GET /api/reminders** — all reminders, optional `?category=medicine`. Medicine reminders include the calculated `stock`.
+**GET /api/reminders** — all reminders. Optional `?category=` takes one category or a comma-separated list (`?category=skincare,haircare` for the Care filter chip); an unknown value is 400. Medicine reminders include the calculated `stock`.
 
 ```json
 {
@@ -206,7 +206,7 @@ Streak: the number of consecutive days, ending today if today's target is met an
     {
       "id": "66b2000000000000000000b1", "title": "Paracetamol", "category": "medicine", "type": "recurring",
       "timesOfDay": ["08:30", "20:30"], "daysOfWeek": [0, 1, 2, 3, 4, 5, 6],
-      "startDate": "2026-12-17", "endDate": "2026-12-21", "oneTimeAt": null, "notes": "After food",
+      "startDate": "2026-12-15", "endDate": "2026-12-19", "oneTimeAt": null, "notes": "After food",
       "medicine": { "dose": "500 mg", "tabletsPerIntake": 1, "stockCount": 5, "stockWarningDays": 3 },
       "stock": { "current": 5, "daysLeft": 2, "low": true }
     }
@@ -236,13 +236,20 @@ Response: `data.reminder` in the shape above (`medicine` and `stock` null), mess
 }
 ```
 
-**GET /api/reminders/:id** — `data.reminder` as above plus `data.recentEvents` (the last 14 days of occurrences with their status).
+**GET /api/reminders/:id** — `data.reminder` as above plus `data.recentEvents`: the last 14 days of occurrences, newest first, each `{ "scheduledAt": "2026-12-16T15:00:00.000Z", "localTime": "20:30", "status": "done" }`.
+
+**Occurrence rules** (the same everywhere occurrences appear):
+
+- An occurrence exists for each time of day on each matching weekday from `startDate` to `endDate`, and once for a one-time reminder.
+- Nothing is generated for a moment earlier than the reminder was created, so a reminder added at 14:00 does not show its 08:30 dose as missed.
+- A marked occurrence is always listed at its own stored time. If the schedule or the user's time zone is edited later, earlier marks stay as they were, and unmarked occurrences from before the edit are not shown as missed.
+- `stock` is `null` unless the reminder is a medicine reminder with a stock count. For a one-time medicine reminder `daysLeft` is `null` and `low` is false.
 
 **PATCH /api/reminders/:id** — request `{ "medicine": { "stockCount": 30 } }` (the server sets the stock date); response `data.reminder`, message `"Reminder updated"`.
 
 **DELETE /api/reminders/:id** — deletes the reminder and its events. Response `{ "success": true, "data": null, "message": "Reminder deleted" }`.
 
-**PUT /api/reminders/:id/events** — the one-tap action. Marks one occurrence. `done` on a medicine reminder lowers the stock; `pending` is Undo and removes the mark. Sending the same request twice gives the same result. 422 if `scheduledAt` is not an occurrence of this reminder.
+**PUT /api/reminders/:id/events** — the one-tap action. Marks one occurrence. `done` on a medicine reminder lowers the stock; `pending` is Undo and removes the mark. Sending the same request twice, even at the same moment, gives the same result and never a 409. 422 if `scheduledAt` is not an occurrence of this reminder.
 
 ```json
 { "scheduledAt": "2026-12-17T03:00:00.000Z", "status": "done" }
@@ -281,8 +288,8 @@ Response: `data.reminder` in the shape above (`medicine` and `stock` null), mess
 
 **Validation.** `subjectId` a valid id of the user's own subject (404 otherwise). `dayOfWeek` integer 0–6. `startTime`, `endTime` `"HH:mm"`, end later than start.
 
-- **GET** — all slots ordered by day and start time: `{ "success": true, "data": { "slots": [ { "id": "66d4000000000000000000d1", "subjectId": "66c3000000000000000000c1", "subjectName": "Maths", "dayOfWeek": 1, "startTime": "09:00", "endTime": "10:00" } ] }, "message": "OK" }`
-- **POST** — request `{ "subjectId": "66c3000000000000000000c1", "dayOfWeek": 1, "startTime": "09:00", "endTime": "10:00" }`; response `data.slot`, message `"Class added"`.
+- **GET** — all slots ordered by day and start time: `{ "success": true, "data": { "slots": [ { "id": "66d4000000000000000000d1", "subjectId": "66c3000000000000000000c1", "subjectName": "Maths", "dayOfWeek": 4, "startTime": "09:00", "endTime": "10:00" } ] }, "message": "OK" }`
+- **POST** — request `{ "subjectId": "66c3000000000000000000c1", "dayOfWeek": 4, "startTime": "09:00", "endTime": "10:00" }`; response `data.slot`, message `"Class added"`.
 - **PATCH** — request `{ "startTime": "09:30", "endTime": "10:30" }`; response `data.slot`, message `"Class updated"`.
 - **DELETE** — removes the slot; its past attendance records stay. Response `{ "success": true, "data": null, "message": "Class removed" }`.
 
@@ -315,7 +322,7 @@ Attendance records already marked on a date later made a holiday are kept but no
 
 **Validation.** `slotId` a valid id of the user's own slot (404 otherwise). `date` a real date, not in the future. `status` one of `attended`, `absent`, `cancelled`, or `null` to clear. 422 if `date` is a holiday or its weekday does not match the slot. `subjectId` a valid id of the user's own subject. `skip` integer 0–200.
 
-**GET /api/attendance/today** — the classes for one day with their status. Optional `?date=YYYY-MM-DD`. On a holiday `classes` is empty and `holiday` holds its label.
+**GET /api/attendance/today** — the classes for one day with their status. Optional `?date=YYYY-MM-DD`. `holiday` is `null` on an ordinary day; on a holiday it is an object, `{ "label": "Winter break" }` (the label may be an empty string), and `classes` is empty.
 
 ```json
 {
@@ -327,7 +334,7 @@ Attendance records already marked on a date later made a holiday are kept but no
 }
 ```
 
-**PUT /api/attendance/mark** — the one-tap action. Creates or changes the record for that slot and date; `null` removes it (Undo). Sending the same request twice gives the same result.
+**PUT /api/attendance/mark** — the one-tap action. Creates or changes the record for that slot and date; `null` removes it (Undo). Sending the same request twice, even at the same moment, gives the same result and never a 409.
 
 ```json
 { "slotId": "66d4000000000000000000d1", "date": "2026-12-17", "status": "attended" }
@@ -362,7 +369,7 @@ Rules (threshold `t` as a fraction, e.g. 0.75):
 - `mustAttend` = the smallest whole number n with (attended + n) ÷ (held + n) ≥ t; `null` when it cannot be reached (threshold 100 with any absence).
 - `belowBuffer` = percentage below threshold + 3 points (drives the nudge and warning badge).
 
-**GET /api/attendance/simulate** — the what-if planner: `?subjectId=…&skip=2`. Changes nothing.
+**GET /api/attendance/simulate** — the what-if planner: `?subjectId=…&skip=2`. Changes nothing. `resultPercentage` = attended ÷ (held + skip) × 100. When no classes have been held, `currentPercentage` is `null`; when held + skip is 0, `resultPercentage` and `staysAtOrAboveThreshold` are `null` too.
 
 ```json
 { "success": true, "data": { "subjectId": "66c3000000000000000000c1", "skip": 2, "currentPercentage": 80, "resultPercentage": 72.7, "threshold": 75, "staysAtOrAboveThreshold": false }, "message": "OK" }
@@ -428,10 +435,11 @@ One call for the whole Today page, so it loads in a single round trip. No input.
 
 | Method | Path | Auth | Success | Extra errors |
 |---|---|---|---|---|
-| POST | `/api/medical/extract` | Yes | 200 (draft only) | 413, 422, 429, 502 |
-| POST | `/api/medical/confirm` | Yes | 201 | — |
+| POST | `/api/medical/extract` | Yes | 200 (draft only) | 404, 413, 422, 429, 502 |
+| GET | `/api/medical/suggest-times` | Yes | 200 | 404 |
+| POST | `/api/medical/confirm` | Yes | 201 | 404 |
 
-Both require the `medicine` profile to be on (otherwise 404). Extract **saves nothing**: it returns a draft for the review screen. Only confirm creates reminders, and it treats what it receives as untrusted user input, whatever the AI said.
+All three require the `medicine` profile to be on (otherwise 404). Extract **saves nothing**: it returns a draft for the review screen. Only confirm creates reminders, and it treats what it receives as untrusted user input, whatever the AI said.
 
 **POST /api/medical/extract**
 
@@ -452,9 +460,23 @@ Request: `multipart/form-data` with one field `file` (JPG, PNG or PDF, up to 5 M
 }
 ```
 
-- `foodTiming` is `before`, `after` or `none`. `frequencyPerDay` is 1–4; `durationDays` is 1–365 or `null` when the document does not say.
-- `suggestedTimes` are worked out by the server from the user's meal times (FR6.3): 30 minutes before or after the meal (`none` is treated as after), bedtime 22:00. Once a day uses breakfast; twice breakfast and dinner; three times all three meals; four times adds bedtime.
-- Rows that fail validation are dropped; at most 20 rows are returned. `fileDeleted` is always true on any response: the file is released when the request ends, successful or not.
+- `foodTiming` is `before`, `after`, `bedtime` or `none`, one value per medicine. `frequencyPerDay` is 1–4; `durationDays` is 1–365 or `null` when the document does not say.
+- `suggestedTimes` are worked out by the server from the user's meal times (FR6.3): 30 minutes before or after the meal (`none` is treated as after), bedtime 22:00. Once a day uses breakfast; twice breakfast and dinner; three times all three meals; four times adds bedtime. With `bedtime`, the last dose of the day is at 22:00 and any earlier ones are after meals (once a day: 22:00 only).
+- A medicine whose doses differ per meal (before one meal, after another) is corrected by editing its times on the review screen.
+- Rows that fail validation are dropped; at most 20 rows are returned.
+- `fileDeleted` is true on every successful response. Error responses carry `data: null` as usual; the file is released in exactly the same way when the request fails, so the client shows the "file deleted" line in both cases.
+
+**GET /api/medical/suggest-times**
+
+Saves nothing. Returns the clock times for a frequency and food timing from the user's meal times, using the same rule as extract. The review screen calls it when the user adds a medicine by hand or changes a row's frequency or food timing, so the conversion lives only on the server.
+
+**Validation.** `frequencyPerDay` integer 1–4. `foodTiming` one of `before`, `after`, `bedtime`, `none`.
+
+Request: `GET /api/medical/suggest-times?frequencyPerDay=3&foodTiming=before`
+
+```json
+{ "success": true, "data": { "frequencyPerDay": 3, "foodTiming": "before", "suggestedTimes": ["07:30", "12:30", "19:30"] }, "message": "OK" }
+```
 
 **POST /api/medical/confirm**
 
@@ -467,7 +489,7 @@ Request: `multipart/form-data` with one field `file` (JPG, PNG or PDF, up to 5 M
 ```json
 {
   "success": true,
-  "data": { "reminders": [ { "id": "66b2000000000000000000b1", "title": "Paracetamol", "category": "medicine", "type": "recurring", "timesOfDay": ["08:30", "20:30"], "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "startDate": "2026-12-17", "endDate": "2026-12-21" } ] },
+  "data": { "reminders": [ { "id": "66b2000000000000000000b9", "title": "Paracetamol", "category": "medicine", "type": "recurring", "timesOfDay": ["08:30", "20:30"], "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "startDate": "2026-12-17", "endDate": "2026-12-21" } ] },
   "message": "1 reminder created"
 }
 ```

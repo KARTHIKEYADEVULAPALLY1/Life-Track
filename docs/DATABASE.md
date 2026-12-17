@@ -167,7 +167,7 @@ One document per habit per day.
 
 The fields of the type not in use are stored as null or empty. Skincare and haircare map to the `care` colour, `booking` to `bookings`, `gym` and `other` to `neutral` (DESIGN.md section 2).
 
-**Current stock** = `stockCount` − sum of `tabletsTaken` over this reminder's `done` events with `markedAt` on or after `stockSetAt`. **Days left** = current stock ÷ tablets per day, rounded down, where tablets per day = `tabletsPerIntake` × number of `timesOfDay` × (number of `daysOfWeek` ÷ 7). Low stock when days left ≤ `stockWarningDays`.
+**Current stock** = `stockCount` − sum of `tabletsTaken` over this reminder's `done` events with `markedAt` on or after `stockSetAt`. **Days left** = current stock ÷ tablets per day, rounded down, where tablets per day = `tabletsPerIntake` × number of `timesOfDay` × (number of `daysOfWeek` ÷ 7). Low stock when days left ≤ `stockWarningDays`. A one-time medicine reminder has no tablets per day: its days left is null and it is never low.
 
 ### ReminderEvent
 
@@ -177,12 +177,17 @@ Created only when the user marks an occurrence. An occurrence with no event is s
 |---|---|---|
 | `user` | ObjectId → User | Required |
 | `reminder` | ObjectId → Reminder | Required; must belong to the same user |
-| `scheduledAt` | Date (UTC) | Required; must be a real occurrence of the reminder |
+| `scheduledAt` | Date (UTC) | Required; must be a real occurrence of the reminder at the time of marking |
 | `status` | String | Required, `done` or `skipped` |
 | `markedAt` | Date (UTC) | Set by the server each time the status is written |
 | `tabletsTaken` | Number | `medicine.tabletsPerIntake` at the moment of marking when status is `done` on a medicine reminder; otherwise 0 |
 
 The PRD lists a third status, "pending". It is a derived state here, not a stored value.
+
+Two rules keep history stable:
+
+- No occurrence is generated for a moment earlier than the reminder's `createdAt`, so a new reminder never starts with missed doses.
+- An event keeps its own `scheduledAt` for good. When a reminder's schedule or the user's time zone is edited, existing events are still listed and still count for stock, and unmarked occurrences earlier than the reminder's `updatedAt` are not shown as missed.
 
 ### Subject
 
@@ -224,7 +229,7 @@ One document per timetable slot per date.
 | `date` | String | Required, `YYYY-MM-DD`, not in the future, weekday must match the slot, must not fall in a holiday |
 | `status` | String | Required, `attended`, `absent` or `cancelled` |
 
-Classes held = attended + absent. Cancelled records and unmarked classes are not counted.
+Classes held = attended + absent. Cancelled records, unmarked classes, and records on a date that was later made a holiday are not counted.
 
 ### Exam
 
@@ -285,7 +290,7 @@ The unique indexes also make double taps safe: two identical requests cannot cre
 | Email | Used for login only. Never shown to other users; there are no other-user views |
 | Session token | Lives only in the httpOnly cookie. Not stored in the database |
 | Secrets | Database URI, JWT secret and Gemini key come from environment variables and are never committed |
-| Logs | Request method, path, status and duration only. No bodies, no cookies, no medicine names, no file contents |
+| Logs | Request log: method, path, status and duration only. Error log: the error's name, message and stack, never request values, document contents or Gemini responses. No bodies, no cookies, no medicine names |
 | Backups | Atlas free tier has no managed backups. Acceptable for a demo; a real deployment needs a paid tier with backups |
 
 ## 7. Seed Data
@@ -312,7 +317,7 @@ All data is invented. No real person or prescription is used.
 | Account | Name "Demo Student", email `demo@lifetrack.test`, password read from `SEED_DEMO_PASSWORD` (never committed), time zone `Asia/Kolkata`, age confirmed, onboarding completed |
 | Meal times | 08:00, 13:00, 20:00 |
 | Profiles | All four, with their presets |
-| Habit logs | Water met for the last 6 days and partly done today (a visible streak and a "behind pace" nudge); Walk mixed |
+| Habit logs | Water met for the last 6 days and partly done today (a visible streak and a part-filled bar); Walk mixed |
 | Subjects | Maths, Physics, Programming |
 | Timetable | Two or three classes on each weekday, Monday to Friday |
 | Attendance | Three weeks of records: Maths around 90%, Programming around 80%, Physics around 70% (below threshold), with one cancelled class |
@@ -321,4 +326,4 @@ All data is invented. No real person or prescription is used.
 | Medicine reminder | "Paracetamol 500 mg", twice a day after breakfast and after dinner, 1 tablet per intake, stock 5 (low-stock warning) |
 | Other reminders | One one-time booking reminder three days ahead; some of today's occurrences marked done, one skipped, one left to show as missed |
 
-Dates are generated relative to the day the script runs, so the screens always look current.
+Dates are generated relative to the day the script runs, so the screens always look current. Reminders are seeded with a `createdAt` three weeks back, so earlier occurrences exist and one can show as missed.
