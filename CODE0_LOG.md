@@ -69,3 +69,12 @@
 - Note: CodeZero committed all 7 auth tasks as one commit (1e0dbf3, 55 files)
 - Open: npm audit shows 2 critical advisories in the MongoDB driver used by Mongoose 8; upgrading to Mongoose 9 next
 - What I verified: registered, onboarded, logged out and in, checked the 18+ and duplicate-email errors in the browser
+
+## 10. Security upgrade: Mongoose 8 to 9
+- Why: npm audit showed 2 critical advisories in the MongoDB driver used by Mongoose 8, in code that ships
+- What Code0 did: upgraded to Mongoose 9.13.6; confirmed models and services needed no changes
+- Problem found: 84 of 108 tests failed; the new driver loads Node's os module with a dynamic import() that
+  Jest rejects. Fixed with the driver's official runtimeAdapters option in the test helper only
+- Git issue: the work was done in a separate CodeZero workspace branch; I had it pushed, merged it into
+  main myself, re-ran all 108 tests locally and deleted the extra branch
+- What I verified: 108/108 tests pass, production audit 0 vulnerabilities, login works against Atlas
