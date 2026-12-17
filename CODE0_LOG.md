@@ -19,6 +19,13 @@
 - What I did: Opened the project folder, pushed it to GitHub, added the repo with "Code Zero: Add a Repository to Your Team's Graph", started a fresh chat
 - Outcome: Code0 read docs/PRD.md and created a test file successfully
 
+## 4. Design system with verified accessibility
+- Prompt used: DESIGN.md prompt (colours per category, light/dark mode, components, page layouts)
+- What Code0 produced: docs/DESIGN.md plus a script computing WCAG contrast ratios for every colour pair
+- What I checked myself: Reviewed the results: 53/53 pairs pass (lowest text pair 4.99 vs 4.5 minimum); all 9 PRD pages and all 9 components covered
+- Issue found: CodeZero's automatic verification ran the PowerShell script in cmd and failed with "ForEach-Object not recognized". This was a tooling issue, not a design failure, so I committed manually
+- Outcome: Accessible colour system ready for implementation
+
 ## 5. Architecture, database and API docs with independent review
 - Prompt used: Merged prompt for ARCHITECTURE.md, DATABASE.md and API.md with fixed stack decisions
 - What Code0 produced: Three consistent docs, then asked a second agent (PR Reviewer) to cross-check them
@@ -28,3 +35,28 @@
 - What I checked myself: Read the fixes and confirmed my fixed decisions (cookie auth, date strings,
   server-only Gemini) were unchanged
 - Outcome: Docs approved and committed; build can start from a consistent spec
+
+## 6. Project skeleton, security review and a Windows block
+- What Code0 produced: Express 5 server, React + Vite client, design tokens, navigation shell, 14 tests
+- Issue: Windows Smart App Control blocked Rollup's native file, so Vite couldn't build
+- My decision: Code0 refused to bypass the security control; I chose Rollup's official WebAssembly build over disabling Smart App Control (which can't be re-enabled without resetting Windows)
+- Security review caught: DB password could appear in start-up logs; .env.example placeholders were accepted as real secrets; some request errors could log user input. All fixed with tests
+- Outcome: Working, tested skeleton; AGENTS.md added so later tasks follow the same rules
+
+## 7. Local environment setup
+- Problem: Server wouldn't start. .env was in the project root instead of server/, then only had 2 of 9 variables, then port 5000 was held by an old server process
+- What helped: Code0's start-up check listed exactly which variables were missing, by name only (never values)
+- What I did: Moved .env into server/, added the missing variables, found and stopped the old process holding port 5000 (Get-NetTCPConnection, then Stop-Process)
+- Outcome: Server listening on 5000, MongoDB Atlas connected
+
+## 8. Debugging: health check showed "Not reachable" while the server was up
+- Symptom: server logged 200 then 304 for /api/health, but the page said "Not reachable"
+- How I narrowed it down: server running, direct URL worked, so the problem was between client and server
+- Code0's root cause and fix: Express adds an ETag to every response and answers a repeat request that sends
+  If-None-Match with "304 Not Modified" and an empty body. The fetch wrapper expects a successful status with
+  a JSON body, so it treated the 304 as a failure. Fix: a noStore middleware on /api removes If-None-Match and
+  If-Modified-Since and sends Cache-Control: no-store; ETags are switched off; the fetch wrapper asks with
+  cache: 'no-store'. Switching off ETags alone was not enough: the new test showed Express still answers
+  "If-None-Match: *" with a 304. Code0 confirmed the 304 over HTTP through the Vite proxy but could not run a
+  browser on this machine, so the on-screen check was mine
+- What I verified: hard refresh shows "Connected", server logs 200, new test passes
