@@ -29,13 +29,18 @@ function toAppError(err) {
   if (err.type === 'entity.parse.failed' || err.name === 'MulterError') {
     return new AppError(400, 'The request could not be read');
   }
+  // Any other problem Express found with the request itself (for example an
+  // unsupported encoding). These carry a 4xx status and can quote what was sent,
+  // so they get a fixed message and are not logged.
+  if (err.status >= 400 && err.status < 500) {
+    return new AppError(err.status, 'The request could not be read');
+  }
   return null;
 }
 
-// Name, message and stack only. Never request values.
+// The stack starts with the error's name and message. Never request values.
 function logUnexpectedError(err) {
-  console.error(`${err.name}: ${err.message}`);
-  console.error(err.stack);
+  console.error(err.stack || String(err));
 }
 
 // The last middleware. Express knows it is an error handler because it takes four arguments.

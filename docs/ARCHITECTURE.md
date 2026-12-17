@@ -18,6 +18,7 @@ flowchart LR
 | Language | JavaScript, Node.js 22 or newer (use a release still in long-term support) | One language on both sides; no build step for the server; fits 72 hours |
 | Frontend | React with Vite (and its official React plugin, @vitejs/plugin-react), react-router-dom | Fast dev server, simple routing, proxy to the API in development |
 | Dev tooling | ESLint, Prettier (root package, development only) | One lint and format setup for both parts |
+| Build on Windows | @rollup/wasm-node, through an npm `overrides` entry in the client package | Vite bundles with Rollup, whose native file is blocked by Windows Application Control on the development machine. This is Rollup's official WebAssembly build: it loads no native file, at the cost of slower builds |
 | Styling | Plain CSS: variables + CSS modules | Required by DESIGN.md; no UI framework to learn or fight |
 | Charts | recharts | Only for the should-have weekly report; added when F8 is built |
 | Backend | Express 5, one server | Smallest thing that does the job; async errors reach the error handler without wrappers |
@@ -82,9 +83,10 @@ Life-Track/
 │  │  ├─ validators/         express-validator rules, one file per area
 │  │  ├─ controllers/        one file per area
 │  │  ├─ services/           one file per area, plus geminiClient.js
-│  │  ├─ utils/              AppError.js, respond.js, dates.js, recurrence.js, attendanceMath.js,
-│  │  │                      streak.js, mealTimes.js, stock.js, ics.js, fileType.js
-│  │  ├─ middleware/         auth.js, validate.js, rateLimit.js, upload.js, notFound.js, errorHandler.js
+│  │  ├─ utils/              AppError.js, respond.js, hideCredentials.js, dates.js, recurrence.js,
+│  │  │                      attendanceMath.js, streak.js, mealTimes.js, stock.js, ics.js, fileType.js
+│  │  ├─ middleware/         requestLog.js, auth.js, validate.js, rateLimit.js, upload.js,
+│  │  │                      notFound.js, errorHandler.js
 │  │  ├─ models/             User, Habit, HabitLog, Reminder, ReminderEvent, Subject,
 │  │  │                      TimetableSlot, Holiday, AttendanceRecord, Exam
 │  │  └─ scripts/            seed.js
@@ -102,7 +104,8 @@ Life-Track/
       ├─ context/            AuthContext, ToastContext
       ├─ hooks/              data loading, optimistic action, notifications, theme
       ├─ components/         Card, Button, FormField, Modal, Toast, Notice, Nudge, EmptyState,
-      │                      Badge, ProgressBar, CountdownCard, Skeleton, navigation
+      │                      Badge, ProgressBar, CountdownCard, Skeleton, navigation,
+      │                      PagePlaceholder (temporary: deleted with the last placeholder page)
       ├─ pages/              one folder per page
       ├─ styles/             tokens.css (variables, light and dark), base.css
       └─ utils/              date and number formatting
@@ -187,6 +190,7 @@ Life-Track/
 | Token missing, invalid or expired | 401 |
 | multer file too large; JSON body too large | 413 |
 | Other upload errors (no file, more than one file); malformed JSON | 400 |
+| Any other request problem Express itself reports with a 4xx status | That status, with a fixed message; not logged, because the error text can quote what was sent |
 | Rate limit reached | 429 |
 | Gemini failure or timeout | 502 |
 | Unknown `/api` route | 404 |
@@ -245,7 +249,7 @@ MAX_UPLOAD_MB=5
 SEED_DEMO_PASSWORD=replace-before-seeding
 ```
 
-The server checks these at start-up and refuses to start if a required one is missing. The client has no environment variables: it calls `/api` on its own origin.
+The server checks these at start-up and refuses to start if a required one is missing, if a number is not a whole number above 0, if `NODE_ENV` is not `development`, `test` or `production`, or if `JWT_SECRET` or `MONGODB_URI` still holds the example placeholder (`JWT_SECRET` must also be at least 32 characters). The error names variables only, never values. The client has no environment variables: it calls `/api` on its own origin.
 
 ## 10. Security Boundaries
 

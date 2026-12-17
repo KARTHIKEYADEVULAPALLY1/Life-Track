@@ -1,5 +1,22 @@
 const { loadEnv } = require('../../src/config/env');
 
+// Runs the check with one variable changed, then puts the old value back.
+// A value of undefined removes the variable.
+function loadEnvWith(name, value) {
+  const savedValue = process.env[name];
+  if (value === undefined) {
+    delete process.env[name];
+  } else {
+    process.env[name] = value;
+  }
+
+  try {
+    return loadEnv();
+  } finally {
+    process.env[name] = savedValue;
+  }
+}
+
 describe('loadEnv', () => {
   test('returns the configuration when every variable is set', () => {
     const env = loadEnv();
@@ -9,26 +26,37 @@ describe('loadEnv', () => {
     expect(env.maxUploadMb).toBe(5);
   });
 
-  test('refuses to start and names the missing variable, without printing values', () => {
-    const savedSecret = process.env.JWT_SECRET;
-    delete process.env.JWT_SECRET;
-
-    try {
-      expect(() => loadEnv()).toThrow('JWT_SECRET');
-      expect(() => loadEnv()).not.toThrow(process.env.GEMINI_API_KEY);
-    } finally {
-      process.env.JWT_SECRET = savedSecret;
-    }
+  test('refuses to start and names a missing variable', () => {
+    expect(() => loadEnvWith('JWT_SECRET', undefined)).toThrow('JWT_SECRET is missing');
   });
 
-  test('refuses to start when a number variable is not a number', () => {
-    const savedPort = process.env.PORT;
-    process.env.PORT = 'abc';
+  test('treats a value of only spaces as missing', () => {
+    expect(() => loadEnvWith('MONGODB_URI', '   ')).toThrow('MONGODB_URI is missing');
+  });
 
-    try {
-      expect(() => loadEnv()).toThrow('PORT');
-    } finally {
-      process.env.PORT = savedPort;
-    }
+  test('never prints a value in the error message', () => {
+    const badSecret = 'too-short-secret';
+
+    expect(() => loadEnvWith('JWT_SECRET', badSecret)).toThrow('JWT_SECRET');
+    expect(() => loadEnvWith('JWT_SECRET', badSecret)).not.toThrow(badSecret);
+  });
+
+  test('refuses a number variable that is not a whole number above 0', () => {
+    expect(() => loadEnvWith('PORT', 'abc')).toThrow('PORT');
+    expect(() => loadEnvWith('MAX_UPLOAD_MB', 'Infinity')).toThrow('MAX_UPLOAD_MB');
+    expect(() => loadEnvWith('GEMINI_TIMEOUT_MS', '-1')).toThrow('GEMINI_TIMEOUT_MS');
+    expect(() => loadEnvWith('PORT', '70000')).toThrow('PORT');
+  });
+
+  test('refuses an unknown NODE_ENV', () => {
+    expect(() => loadEnvWith('NODE_ENV', 'prod')).toThrow('NODE_ENV');
+  });
+
+  test('refuses the placeholders from .env.example', () => {
+    const exampleSecret = 'replace-with-at-least-32-random-characters';
+    const exampleUri = 'mongodb+srv://<user>:<password>@<cluster>/lifetrack';
+
+    expect(() => loadEnvWith('JWT_SECRET', exampleSecret)).toThrow('JWT_SECRET');
+    expect(() => loadEnvWith('MONGODB_URI', exampleUri)).toThrow('MONGODB_URI');
   });
 });

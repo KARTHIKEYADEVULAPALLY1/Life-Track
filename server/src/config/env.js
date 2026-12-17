@@ -14,30 +14,69 @@ const REQUIRED_VARIABLES = [
 ];
 
 const NUMBER_VARIABLES = ['PORT', 'GEMINI_TIMEOUT_MS', 'MAX_UPLOAD_MB'];
+const ALLOWED_NODE_ENVS = ['development', 'test', 'production'];
+const HIGHEST_PORT = 65535;
+const SHORTEST_JWT_SECRET = 32;
 
 function isMissing(name) {
   const value = process.env[name];
   return value === undefined || value.trim() === '';
 }
 
-function isNotANumber(name) {
-  return Number.isNaN(Number(process.env[name]));
+function isPositiveWholeNumber(name) {
+  const value = Number(process.env[name]);
+  return Number.isInteger(value) && value > 0;
 }
 
-// Returns the configuration, or throws an error that names what is wrong.
-// The error lists variable names only, never their values.
-function loadEnv() {
+// The example file's values are public, so they must never be used as real settings.
+function isExamplePlaceholder(name) {
+  return process.env[name].startsWith('replace-') || process.env[name].includes('<');
+}
+
+// Returns a list of what is wrong. Each entry names a variable, never its value.
+function findProblems() {
   const missing = REQUIRED_VARIABLES.filter(isMissing);
   if (missing.length > 0) {
-    throw new Error(
-      `Missing required environment variables: ${missing.join(', ')}. ` +
-        'Copy server/.env.example to server/.env and fill them in.',
-    );
+    return missing.map((name) => `${name} is missing`);
   }
 
-  const notNumbers = NUMBER_VARIABLES.filter(isNotANumber);
-  if (notNumbers.length > 0) {
-    throw new Error(`These environment variables must be numbers: ${notNumbers.join(', ')}.`);
+  const problems = [];
+
+  if (!ALLOWED_NODE_ENVS.includes(process.env.NODE_ENV)) {
+    problems.push(`NODE_ENV must be one of: ${ALLOWED_NODE_ENVS.join(', ')}`);
+  }
+
+  NUMBER_VARIABLES.filter((name) => !isPositiveWholeNumber(name)).forEach((name) => {
+    problems.push(`${name} must be a whole number greater than 0`);
+  });
+
+  if (Number(process.env.PORT) > HIGHEST_PORT) {
+    problems.push(`PORT must be ${HIGHEST_PORT} or lower`);
+  }
+
+  if (isExamplePlaceholder('MONGODB_URI')) {
+    problems.push('MONGODB_URI still holds the example placeholder');
+  }
+
+  if (isExamplePlaceholder('JWT_SECRET')) {
+    problems.push('JWT_SECRET still holds the example placeholder');
+  } else if (process.env.JWT_SECRET.length < SHORTEST_JWT_SECRET) {
+    problems.push(`JWT_SECRET must be at least ${SHORTEST_JWT_SECRET} characters`);
+  }
+
+  return problems;
+}
+
+// Returns the configuration, or throws an error that lists what to fix.
+function loadEnv() {
+  const problems = findProblems();
+  if (problems.length > 0) {
+    throw new Error(
+      `The environment is not set up correctly: ${problems.join('; ')}. ` +
+        'See server/.env.example for what each variable is. ' +
+        'Locally, start the server with "npm run dev:server", which reads server/.env; ' +
+        '"npm start" expects the host to provide the variables.',
+    );
   }
 
   return {

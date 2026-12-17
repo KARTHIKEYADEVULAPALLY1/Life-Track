@@ -117,8 +117,6 @@
     gap: var(--space-3);
     height: var(--touch-target);
     padding: 0 var(--space-5);
-    font-size: var(--text-sm);
-    line-height: var(--leading-sm);
     border-top: 0;
     border-left: var(--indicator-width) solid transparent;
   }
@@ -130,6 +128,6 @@
   .main {
     max-width: var(--content-width-wide);
     margin: 0 0 0 var(--sidebar-width);
-    padding: var(--space-5) var(--space-6);
+    padding: var(--space-5);
   }
 }
