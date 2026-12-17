@@ -48,7 +48,9 @@ One Express app, layered as routes → controllers → services and utils → mo
 
 The rules that are easy to get wrong live in utils as pure functions so they can be unit-tested without a database.
 
-**Middleware order:** helmet → JSON body parser (100 kB limit) → cookie parser → request log → routes → not-found handler → error handler.
+**Middleware order:** helmet → JSON body parser (100 kB limit) → cookie parser → request log → no-store (on `/api` only) → routes → not-found handler → error handler.
+
+**No caching of API responses.** ETags are switched off for the app, and the no-store middleware removes `If-None-Match` and `If-Modified-Since` from the request and sets `Cache-Control: no-store`. Without this Express answers a repeat request with an empty `304 Not Modified`, which the client cannot read as `{ success, data, message }`; it also keeps health data out of browser and proxy caches.
 
 **Derived values are computed on read, never stored:** streaks, attendance figures, reminder occurrences and their "missed" state, current medicine stock. This is what keeps edits and Undo from leaving inconsistent numbers (PRD section 5, Reliability).
 
@@ -85,7 +87,7 @@ Life-Track/
 │  │  ├─ services/           one file per area, plus geminiClient.js
 │  │  ├─ utils/              AppError.js, respond.js, hideCredentials.js, dates.js, recurrence.js,
 │  │  │                      attendanceMath.js, streak.js, mealTimes.js, stock.js, ics.js, fileType.js
-│  │  ├─ middleware/         requestLog.js, auth.js, validate.js, rateLimit.js, upload.js,
+│  │  ├─ middleware/         requestLog.js, noStore.js, auth.js, validate.js, rateLimit.js, upload.js,
 │  │  │                      notFound.js, errorHandler.js
 │  │  ├─ models/             User, Habit, HabitLog, Reminder, ReminderEvent, Subject,
 │  │  │                      TimetableSlot, Holiday, AttendanceRecord, Exam

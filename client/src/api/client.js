@@ -33,6 +33,9 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
     method,
     // Send the session cookie. The app and the API share one origin.
     credentials: 'same-origin',
+    // Always ask the server and never reuse a saved answer. This also means the
+    // browser never sends "If-None-Match", so it can never get an empty 304 back.
+    cache: 'no-store',
     headers: {},
   };
 

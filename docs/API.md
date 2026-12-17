@@ -9,6 +9,7 @@ REST over JSON, served by the single Express server under `/api`. Field names an
 - **Ownership:** every endpoint works only on the signed-in user's data. An id that belongs to someone else returns 404.
 - **Bodies:** `Content-Type: application/json`, max 100 kB. The one exception is the file upload (multipart).
 - **Dates:** date-only values are `"YYYY-MM-DD"` in the user's time zone; moments are ISO 8601 in UTC (`"2026-12-17T03:00:00.000Z"`); times of day are `"HH:mm"`. Where `date` is optional it defaults to today in the user's time zone.
+- **Caching:** every `/api` response carries `Cache-Control: no-store` and no `ETag`, and the server ignores `If-None-Match` and `If-Modified-Since`. An API request is therefore never answered with `304 Not Modified`; it always gets the full JSON body. The client also asks with `cache: 'no-store'`.
 - **Ids:** 24-character hex strings, returned as `id`.
 - **Unknown fields** in a body are ignored. `user` is never accepted from the client.
 
