@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+.code0
+package-lock.json
+
+# The docs are approved as written; do not reformat them.
+*.md

@@ -1,0 +1,21 @@
+{
+  "name": "life-track",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LifeTrack: scripts for both parts, plus the shared lint and format tools",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "start": "npm start --prefix server",
+    "test": "npm test --prefix server",
+    "build": "npm run build --prefix client",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2"
+  }
+}

@@ -16,7 +16,8 @@ flowchart LR
 | Part | Choice | Why |
 |---|---|---|
 | Language | JavaScript, Node.js 22 or newer (use a release still in long-term support) | One language on both sides; no build step for the server; fits 72 hours |
-| Frontend | React with Vite, react-router-dom | Fast dev server, simple routing, proxy to the API in development |
+| Frontend | React with Vite (and its official React plugin, @vitejs/plugin-react), react-router-dom | Fast dev server, simple routing, proxy to the API in development |
+| Dev tooling | ESLint, Prettier (root package, development only) | One lint and format setup for both parts |
 | Styling | Plain CSS: variables + CSS modules | Required by DESIGN.md; no UI framework to learn or fight |
 | Charts | recharts | Only for the should-have weekly report; added when F8 is built |
 | Backend | Express 5, one server | Smallest thing that does the job; async errors reach the error handler without wrappers |
@@ -68,7 +69,7 @@ The rules that are easy to get wrong live in utils as pure functions so they can
 ```text
 Life-Track/
 ├─ docs/                     PRD, DESIGN, ARCHITECTURE, DATABASE, API
-├─ package.json              scripts only: install, build and start both parts
+├─ package.json              scripts for both parts, plus the shared ESLint and Prettier dev tools
 ├─ server/
 │  ├─ package.json
 │  ├─ .env.example

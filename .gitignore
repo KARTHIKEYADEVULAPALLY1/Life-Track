@@ -1,1 +1,9 @@
 .code0/
+node_modules/
+coverage/
+dist/
+
+# Secrets: never commit a real .env. The example file holds placeholders only.
+.env
+.env.*
+!.env.example

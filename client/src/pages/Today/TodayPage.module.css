@@ -1,0 +1,8 @@
+.apiStatus {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}

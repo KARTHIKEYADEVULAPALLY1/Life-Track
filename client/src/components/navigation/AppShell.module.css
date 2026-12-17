@@ -1,0 +1,135 @@
+/* Phones and tablets first: one column with a bottom bar. */
+
+.shell {
+  min-height: 100vh;
+}
+
+/* Hidden until it receives keyboard focus; the first focusable item on the page. */
+.skipLink {
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-2);
+  z-index: 20;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  border-radius: var(--radius-control);
+  transform: translateY(-200%);
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+}
+
+.main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-4);
+  /* Leave room so the fixed bottom bar never covers content. */
+  padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-5));
+}
+
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  background: var(--color-surface);
+  border-top: var(--border-width) solid var(--color-border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.appName {
+  display: none;
+}
+
+.navList {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navListItem {
+  flex: 1;
+}
+
+.navItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  height: var(--bottom-nav-height);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  /* The current item is marked by this bar and by weight, not by colour alone. */
+  border-top: var(--indicator-width) solid transparent;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.navItemActive {
+  color: var(--color-text);
+  font-weight: var(--weight-bold);
+  border-top-color: var(--color-text);
+}
+
+/* Tablet: same layout, more side padding. */
+@media (min-width: 720px) {
+  .main {
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
+    padding-top: var(--space-5);
+  }
+}
+
+/* Desktop: the bar becomes a fixed sidebar on the left. */
+@media (min-width: 1024px) {
+  .nav {
+    top: 0;
+    right: auto;
+    width: var(--sidebar-width);
+    padding: var(--space-5) 0;
+    border-top: 0;
+    border-right: var(--border-width) solid var(--color-border);
+  }
+
+  .appName {
+    display: block;
+    margin: 0 0 var(--space-5);
+    padding: 0 var(--space-5);
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    font-weight: var(--weight-bold);
+  }
+
+  .navList {
+    flex-direction: column;
+  }
+
+  .navItem {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    height: var(--touch-target);
+    padding: 0 var(--space-5);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    border-top: 0;
+    border-left: var(--indicator-width) solid transparent;
+  }
+
+  .navItemActive {
+    border-left-color: var(--color-text);
+  }
+
+  .main {
+    max-width: var(--content-width-wide);
+    margin: 0 0 0 var(--sidebar-width);
+    padding: var(--space-5) var(--space-6);
+  }
+}
