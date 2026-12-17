@@ -18,3 +18,13 @@
 - Problem: Code0 couldn't write files ("no project folder open, no repository indexed"), and a test request hung for 36 minutes in an old session
 - What I did: Opened the project folder, pushed it to GitHub, added the repo with "Code Zero: Add a Repository to Your Team's Graph", started a fresh chat
 - Outcome: Code0 read docs/PRD.md and created a test file successfully
+
+## 5. Architecture, database and API docs with independent review
+- Prompt used: Merged prompt for ARCHITECTURE.md, DATABASE.md and API.md with fixed stack decisions
+- What Code0 produced: Three consistent docs, then asked a second agent (PR Reviewer) to cross-check them
+- What the review caught: timetable example on the wrong weekday; new reminders showing past doses as "missed";
+  schedule edits turning past marks into "missed"; no way to express bedtime doses; no server rule for
+  hand-added medicine times (fixed with GET /api/medical/suggest-times); Node 20 past end of life
+- What I checked myself: Read the fixes and confirmed my fixed decisions (cookie auth, date strings,
+  server-only Gemini) were unchanged
+- Outcome: Docs approved and committed; build can start from a consistent spec
