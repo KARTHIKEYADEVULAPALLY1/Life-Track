@@ -17,6 +17,12 @@ const app = express();
 // always be sent in full, so ETags are switched off.
 app.set('etag', false);
 
+// In production the app sits behind the host's one proxy. Trusting that one hop
+// lets Express see the real client IP, which the login rate limit counts by.
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 // The order matters: each request passes through these from top to bottom.
 app.use(helmet());
 app.use(express.json({ limit: '100kb' }));

@@ -16,6 +16,14 @@ export class ApiError extends Error {
   }
 }
 
+// Called when the server says the session is no longer valid (401) on any request
+// other than the auth ones. AuthContext sets it, so the app can return to Login.
+let onSessionExpired = null;
+
+export function setSessionExpiredHandler(handler) {
+  onSessionExpired = handler;
+}
+
 // A response with no JSON body (for example when the server is down and the
 // proxy answers) is treated as "no payload", which apiRequest turns into an ApiError.
 async function readJson(response) {
@@ -56,6 +64,10 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
   if (!response.ok || !payload || payload.success !== true) {
     const message = payload?.message || GENERIC_MESSAGE;
     const fields = payload?.data?.fields || null;
+    // On /auth paths a 401 is an ordinary answer ("not signed in", "wrong password").
+    if (response.status === 401 && onSessionExpired && !path.startsWith('/auth/')) {
+      onSessionExpired();
+    }
     throw new ApiError(response.status, message, fields);
   }
 

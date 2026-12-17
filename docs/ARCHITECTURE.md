@@ -24,7 +24,7 @@ flowchart LR
 | Backend | Express 5, one server | Smallest thing that does the job; async errors reach the error handler without wrappers |
 | Database | MongoDB Atlas with Mongoose | Schema validation and indexes in code; free tier for the demo |
 | Validation | express-validator | Declarative rules per route on the server |
-| Auth | jsonwebtoken, bcrypt, cookie-parser | JWT in an httpOnly cookie; hashed passwords |
+| Auth | jsonwebtoken, bcryptjs, cookie-parser | JWT in an httpOnly cookie; hashed passwords. bcryptjs is the bcrypt algorithm written in plain JavaScript with the same API as the `bcrypt` package. It is used because `bcrypt` ships a native `.node` file, which Windows Application Control blocks on the development machine. The hashes are standard bcrypt hashes |
 | Security | helmet, express-rate-limit | Standard headers; limits on login and upload |
 | Upload | multer, memory storage | The file never touches disk |
 | AI | Google's official Gen AI SDK for JavaScript | Sends the image or PDF straight to a vision model; no OCR library |
@@ -85,8 +85,9 @@ Life-Track/
 │  │  ├─ validators/         express-validator rules, one file per area
 │  │  ├─ controllers/        one file per area
 │  │  ├─ services/           one file per area, plus geminiClient.js
-│  │  ├─ utils/              AppError.js, respond.js, hideCredentials.js, dates.js, recurrence.js,
-│  │  │                      attendanceMath.js, streak.js, mealTimes.js, stock.js, ics.js, fileType.js
+│  │  ├─ utils/              AppError.js, respond.js, hideCredentials.js, sessionCookie.js,
+│  │  │                      publicUser.js, dates.js, recurrence.js, attendanceMath.js, streak.js,
+│  │  │                      mealTimes.js, stock.js, ics.js, fileType.js
 │  │  ├─ middleware/         requestLog.js, noStore.js, auth.js, validate.js, rateLimit.js, upload.js,
 │  │  │                      notFound.js, errorHandler.js
 │  │  ├─ models/             User, Habit, HabitLog, Reminder, ReminderEvent, Subject,
@@ -107,10 +108,11 @@ Life-Track/
       ├─ hooks/              data loading, optimistic action, notifications, theme
       ├─ components/         Card, Button, FormField, Modal, Toast, Notice, Nudge, EmptyState,
       │                      Badge, ProgressBar, CountdownCard, Skeleton, navigation,
+      │                      AuthLayout (frame for Register, Login, Onboarding), RouteGuards,
       │                      PagePlaceholder (temporary: deleted with the last placeholder page)
       ├─ pages/              one folder per page
       ├─ styles/             tokens.css (variables, light and dark), base.css
-      └─ utils/              date and number formatting
+      └─ utils/              date and number formatting, form helpers
 ```
 
 ## 5. Data Flows
@@ -165,8 +167,8 @@ Life-Track/
 
 ## 6. Authentication and Authorisation
 
-- **Register:** validate input, require the age confirmation, hash the password with bcrypt (cost 12), save `ageConfirmedAt`, sign a token, set the cookie.
-- **Login:** look up by email, compare with bcrypt, same error for an unknown email and a wrong password, rate-limited per IP.
+- **Register:** validate input, require the age confirmation, hash the password with bcryptjs (cost 12), save `ageConfirmedAt`, sign a token, set the cookie.
+- **Login:** look up by email, compare with bcryptjs, same error for an unknown email and a wrong password, rate-limited per IP.
 - **Token:** a JWT signed with `JWT_SECRET` (HS256) holding only the user id, valid 7 days. No refresh tokens in the MVP.
 - **Cookie:** name `lt_session`, `httpOnly`, `sameSite=lax`, `secure` in production, path `/`, 7-day lifetime. JavaScript in the page cannot read it.
 - **One origin:** in development the Vite dev server proxies `/api` to Express; in production Express serves the built app. The app and the API always share an origin, so there is no CORS configuration at all.

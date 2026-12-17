@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import AppShell from './components/navigation/AppShell.jsx';
+import { AppOnly, GuestOnly, OnboardingOnly } from './components/RouteGuards/RouteGuards.jsx';
 import RegisterPage from './pages/Register/RegisterPage.jsx';
 import LoginPage from './pages/Login/LoginPage.jsx';
 import OnboardingPage from './pages/Onboarding/OnboardingPage.jsx';
@@ -11,24 +12,31 @@ import UploadPrescriptionPage from './pages/UploadPrescription/UploadPrescriptio
 import AttendancePage from './pages/Attendance/AttendancePage.jsx';
 import SettingsPage from './pages/Settings/SettingsPage.jsx';
 
-// One route per page (ARCHITECTURE.md section 3).
-// Route guards (signed in, onboarding done, profile on) are added with auth.
+// One route per page (ARCHITECTURE.md section 3), grouped by who may open them:
+// not signed in -> Login; signed in but onboarding not done -> Onboarding.
 export default function App() {
   return (
     <Routes>
       {/* These three pages have no navigation. */}
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/onboarding" element={<OnboardingPage />} />
+      <Route element={<GuestOnly />}>
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/login" element={<LoginPage />} />
+      </Route>
 
-      {/* Everything inside AppShell gets the bottom nav or sidebar. */}
-      <Route element={<AppShell />}>
-        <Route path="/" element={<TodayPage />} />
-        <Route path="/habits" element={<HabitsPage />} />
-        <Route path="/reminders" element={<RemindersPage />} />
-        <Route path="/reminders/upload" element={<UploadPrescriptionPage />} />
-        <Route path="/attendance" element={<AttendancePage />} />
-        <Route path="/settings" element={<SettingsPage />} />
+      <Route element={<OnboardingOnly />}>
+        <Route path="/onboarding" element={<OnboardingPage />} />
+      </Route>
+
+      <Route element={<AppOnly />}>
+        {/* Everything inside AppShell gets the bottom nav or sidebar. */}
+        <Route element={<AppShell />}>
+          <Route path="/" element={<TodayPage />} />
+          <Route path="/habits" element={<HabitsPage />} />
+          <Route path="/reminders" element={<RemindersPage />} />
+          <Route path="/reminders/upload" element={<UploadPrescriptionPage />} />
+          <Route path="/attendance" element={<AttendancePage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
