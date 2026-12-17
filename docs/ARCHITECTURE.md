@@ -22,7 +22,7 @@ flowchart LR
 | Styling | Plain CSS: variables + CSS modules | Required by DESIGN.md; no UI framework to learn or fight |
 | Charts | recharts | Only for the should-have weekly report; added when F8 is built |
 | Backend | Express 5, one server | Smallest thing that does the job; async errors reach the error handler without wrappers |
-| Database | MongoDB Atlas with Mongoose | Schema validation and indexes in code; free tier for the demo |
+| Database | MongoDB Atlas with Mongoose 9 | Schema validation and indexes in code; free tier for the demo |
 | Validation | express-validator | Declarative rules per route on the server |
 | Auth | jsonwebtoken, bcryptjs, cookie-parser | JWT in an httpOnly cookie; hashed passwords. bcryptjs is the bcrypt algorithm written in plain JavaScript with the same API as the `bcrypt` package. It is used because `bcrypt` ships a native `.node` file, which Windows Application Control blocks on the development machine. The hashes are standard bcrypt hashes |
 | Security | helmet, express-rate-limit | Standard headers; limits on login and upload |
