@@ -17,6 +17,10 @@ const NUMBER_VARIABLES = ['PORT', 'GEMINI_TIMEOUT_MS', 'MAX_UPLOAD_MB'];
 const ALLOWED_NODE_ENVS = ['development', 'test', 'production'];
 const HIGHEST_PORT = 65535;
 const SHORTEST_JWT_SECRET = 32;
+// A bare model name such as "gemini-3.5-flash": letters, digits, dots, dashes and underscores.
+// No spaces (a trailing space once made every reading fail with 404), no quotes and no
+// "models/" prefix, because the name goes into Gemini's URL exactly as it is.
+const MODEL_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 function isMissing(name) {
   const value = process.env[name];
@@ -56,6 +60,15 @@ function findProblems() {
 
   if (isExamplePlaceholder('MONGODB_URI')) {
     problems.push('MONGODB_URI still holds the example placeholder');
+  }
+
+  if (isExamplePlaceholder('GEMINI_MODEL')) {
+    problems.push('GEMINI_MODEL still holds the example placeholder');
+  } else if (!MODEL_NAME_PATTERN.test(process.env.GEMINI_MODEL)) {
+    problems.push(
+      'GEMINI_MODEL must be the model name only, for example gemini-3.5-flash: ' +
+        'no spaces, quotes or "models/" prefix',
+    );
   }
 
   if (isExamplePlaceholder('JWT_SECRET')) {

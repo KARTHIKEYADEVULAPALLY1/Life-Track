@@ -67,7 +67,7 @@ Over the limit returns 429 with a `Retry-After` header. Limits are held in serve
 | `JWT_SECRET` | Signing the session token (32+ random characters) |
 | `JWT_EXPIRES_IN` | Session length, `7d` |
 | `GEMINI_API_KEY` | Prescription extraction. Server only |
-| `GEMINI_MODEL` | Name of the vision-capable Gemini model to call |
+| `GEMINI_MODEL` | Name of the vision-capable Gemini model to call, as a bare name such as `gemini-3.5-flash`. The server refuses to start if it has spaces, quotes or a `models/` prefix |
 | `GEMINI_TIMEOUT_MS` | `20000` |
 | `MAX_UPLOAD_MB` | `5` |
 

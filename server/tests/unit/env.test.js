@@ -52,11 +52,35 @@ describe('loadEnv', () => {
     expect(() => loadEnvWith('NODE_ENV', 'prod')).toThrow('NODE_ENV');
   });
 
+  test('accepts a bare Gemini model name', () => {
+    expect(loadEnvWith('GEMINI_MODEL', 'gemini-3.5-flash').geminiModel).toBe('gemini-3.5-flash');
+    expect(loadEnvWith('GEMINI_MODEL', 'gemini-3.5-flash-lite').geminiModel).toBe(
+      'gemini-3.5-flash-lite',
+    );
+  });
+
+  // "my-vision-model" does not appear in the error text, so "not printed" is a real check.
+  test.each([
+    ['a trailing space', 'my-vision-model '],
+    ['a leading space', ' my-vision-model'],
+    ['a space inside', 'my vision model'],
+    ['a trailing tab', 'my-vision-model\t'],
+    ['quotes', '"my-vision-model"'],
+    ['the "models/" prefix', 'models/my-vision-model'],
+  ])('refuses a Gemini model name with %s, without printing it', (_case, value) => {
+    expect(() => loadEnvWith('GEMINI_MODEL', value)).toThrow('GEMINI_MODEL must be the model name');
+    expect(() => loadEnvWith('GEMINI_MODEL', value)).not.toThrow('my-vision-model');
+    expect(() => loadEnvWith('GEMINI_MODEL', value)).not.toThrow('my vision model');
+  });
+
   test('refuses the placeholders from .env.example', () => {
     const exampleSecret = 'replace-with-at-least-32-random-characters';
     const exampleUri = 'mongodb+srv://<user>:<password>@<cluster>/lifetrack';
 
     expect(() => loadEnvWith('JWT_SECRET', exampleSecret)).toThrow('JWT_SECRET');
     expect(() => loadEnvWith('MONGODB_URI', exampleUri)).toThrow('MONGODB_URI');
+    expect(() => loadEnvWith('GEMINI_MODEL', 'replace-with-current-vision-model-name')).toThrow(
+      'GEMINI_MODEL still holds the example placeholder',
+    );
   });
 });
