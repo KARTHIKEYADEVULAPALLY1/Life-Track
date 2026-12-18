@@ -21,6 +21,31 @@
   color: var(--color-success);
 }
 
+.medicine {
+  background: var(--color-cat-medicine-tint);
+  color: var(--color-cat-medicine);
+}
+
+.care {
+  background: var(--color-cat-care-tint);
+  color: var(--color-cat-care);
+}
+
+.bookings {
+  background: var(--color-cat-bookings-tint);
+  color: var(--color-cat-bookings);
+}
+
+.warning {
+  background: var(--color-warning-tint);
+  color: var(--color-warning);
+}
+
+.danger {
+  background: var(--color-danger-tint);
+  color: var(--color-danger);
+}
+
 .neutral {
   background: var(--color-sunken);
   color: var(--color-text-muted);

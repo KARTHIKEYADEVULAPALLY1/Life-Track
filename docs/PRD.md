@@ -224,7 +224,7 @@ WhatsApp group import · push notifications when the app is closed · gym calori
 ## 14. Known Limitations
 
 - Handwritten or low-quality prescriptions may be misread. That is why review and edit is mandatory. The app does not guarantee accuracy.
-- Notifications only work while the app is open in a browser tab. For closed-app alerts the user relies on the .ics calendar alert.
+- Browser notifications (FR3.5) are not built; they were cut for time. Closed-app and open-app alerts both rely on the .ics calendar alert: the user adds a reminder to their calendar from its detail view.
 - Not medical advice. The app does not check doses, interactions or allergies.
 - Timetable and attendance assume a fixed weekly pattern. One-off schedule changes are handled manually by marking classes cancelled.
 - "Can skip" and "must attend" figures are based on the classes held so far, not on the whole semester.
