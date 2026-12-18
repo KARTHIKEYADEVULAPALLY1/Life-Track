@@ -123,3 +123,9 @@
 - Root cause: a trailing space in GEMINI_MODEL in server/.env
 - Prevention: the server now refuses to start if GEMINI_MODEL has spaces, quotes or a models/ prefix (555 tests)
 - I verified: uploaded a fake prescription, reviewed the times, confirmed, and saw the reminders created
+
+## 18. README, docs cleanup and screenshots (built with Claude)
+- Built: README with setup, run, screenshots, API overview, testing, known limitations, AI usage and security sections; docs updated so nothing unbuilt is described as built (browser notifications, timetable photo, weekly report, account deletion)
+- Screenshots: 7 pages captured from the seeded demo account and added to docs/screenshots
+- Issue: screenshot names didn't match the README (capital letters and a typo), so the images didn't show on GitHub; I renamed them to lowercase
+- I verified: read the README myself and checked the screenshots display on GitHub
