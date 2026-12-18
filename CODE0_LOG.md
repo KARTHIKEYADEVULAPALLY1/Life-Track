@@ -87,3 +87,8 @@
   under-18s, and updated docs and tests (113 passing)
 - Known limitation added: verified parental consent for under-18s is not implemented
 - What I verified: build passes; registered with Yes and with No and checked the upload page is only reachable for adults
+
+## 12. Habits
+- Built: 6 endpoints, pure streak function (14 unit tests), Habits page with one-tap +1, Undo and corrections; 206 tests passing
+- Caught: Mongoose 9 rejected the atomic "add and keep between 0 and max" update until updatePipeline was enabled; 6 simultaneous taps all counted (tested)
+- I verified: added, logged, undid, corrected and deleted a habit in the browser
