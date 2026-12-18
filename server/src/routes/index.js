@@ -7,6 +7,8 @@ const reminderRoutes = require('./reminderRoutes');
 const subjectRoutes = require('./subjectRoutes');
 const timetableRoutes = require('./timetableRoutes');
 const holidayRoutes = require('./holidayRoutes');
+const attendanceRoutes = require('./attendanceRoutes');
+const examRoutes = require('./examRoutes');
 
 // Everything here is mounted under /api (see app.js).
 // Each feature area adds its own router to this file as it is built.
@@ -20,5 +22,7 @@ router.use('/reminders', reminderRoutes);
 router.use('/subjects', subjectRoutes);
 router.use('/timetable', timetableRoutes);
 router.use('/holidays', holidayRoutes);
+router.use('/attendance', attendanceRoutes);
+router.use('/exams', examRoutes);
 
 module.exports = router;
