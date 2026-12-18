@@ -73,6 +73,14 @@ export function AdultOnly() {
   return user.isAdult ? <Outlet /> : <Navigate to="/reminders" replace />;
 }
 
+// Attendance: only for users with the Student profile. Sits inside AppOnly, so a user is
+// always signed in here. The server answers 404 to the same requests; this only keeps the
+// screen out of reach.
+export function StudentOnly() {
+  const { user } = useAuth();
+  return user.profiles.includes('student') ? <Outlet /> : <Navigate to="/" replace />;
+}
+
 // The app itself: only for a signed-in user who has finished onboarding.
 export function AppOnly() {
   const { user } = useAuth();

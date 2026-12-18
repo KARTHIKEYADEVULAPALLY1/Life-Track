@@ -1,0 +1,24 @@
+.figures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Big numbers use the page-title size (DESIGN.md section 4). */
+.percentage {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-bold);
+}
+
+.sentence {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}

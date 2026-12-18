@@ -6,6 +6,7 @@ import {
   AppOnly,
   GuestOnly,
   OnboardingOnly,
+  StudentOnly,
 } from './components/RouteGuards/RouteGuards.jsx';
 import RegisterPage from './pages/Register/RegisterPage.jsx';
 import LoginPage from './pages/Login/LoginPage.jsx';
@@ -41,7 +42,9 @@ export default function App() {
           <Route element={<AdultOnly />}>
             <Route path="/reminders/upload" element={<UploadPrescriptionPage />} />
           </Route>
-          <Route path="/attendance" element={<AttendancePage />} />
+          <Route element={<StudentOnly />}>
+            <Route path="/attendance" element={<AttendancePage />} />
+          </Route>
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Route>

@@ -10,6 +10,21 @@
   line-height: var(--leading-sm);
 }
 
+/* The wrapper lets the threshold tick sit on top of the bar. */
+.trackWrap {
+  position: relative;
+}
+
+/* A 2 px marker, a little taller than the bar. */
+.tick {
+  position: absolute;
+  top: calc(var(--space-1) * -0.5);
+  bottom: calc(var(--space-1) * -0.5);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-text);
+}
+
 /* 8 px high, full radius, sunken track (DESIGN.md section 6). */
 .track {
   height: var(--space-2);

@@ -1,0 +1,17 @@
+/* A card with the classes colour as a 4 px edge on the left. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-left: var(--space-1) solid var(--color-cat-classes);
+  border-radius: var(--radius-card);
+}
+
+.name {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  overflow-wrap: anywhere;
+}
