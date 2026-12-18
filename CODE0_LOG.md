@@ -78,3 +78,12 @@
 - Git issue: the work was done in a separate CodeZero workspace branch; I had it pushed, merged it into
   main myself, re-ran all 108 tests locally and deleted the extra branch
 - What I verified: 108/108 tests pass, production audit 0 vulnerabilities, login works against Atlas
+
+## 11. Opening the app to all ages
+- Decision: I wanted LifeTrack useful for all age groups, not only adults
+- Constraint I checked: Gemini API terms require users of the AI feature to be 18+
+- What Code0 built: a required Yes/No age question at signup (both answers allowed), a requireAdult
+  middleware returning 403 for the AI prescription feature, a client guard hiding the upload page from
+  under-18s, and updated docs and tests (113 passing)
+- Known limitation added: verified parental consent for under-18s is not implemented
+- What I verified: build passes; registered with Yes and with No and checked the upload page is only reachable for adults
