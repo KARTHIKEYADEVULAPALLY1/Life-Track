@@ -1,0 +1,52 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 9rem;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-left: var(--space-1) solid var(--color-cat-neutral);
+  border-radius: var(--radius-card);
+}
+
+/* Exams use the classes colour, as everything else about classes does. */
+.exam {
+  border-left-color: var(--color-cat-classes);
+}
+
+.reminder {
+  border-left-color: var(--color-cat-neutral);
+}
+
+.count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.number {
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.title {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  overflow-wrap: anywhere;
+}
+
+.date {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}

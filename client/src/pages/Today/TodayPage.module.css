@@ -1,8 +1,97 @@
-.apiStatus {
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-card);
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+}
+
+.date {
+  color: var(--color-text-muted);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Phones scroll the countdown cards sideways; wider screens show a grid. */
+.countdowns {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  list-style: none;
+  overflow-x: auto;
+}
+
+/* On a phone the two columns dissolve and the sections follow the order in DESIGN.md:
+   nudges, habits, classes, reminders, coming up. */
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.main,
+.side {
+  display: contents;
+}
+
+.nudges {
+  order: 1;
+}
+
+.habits {
+  order: 2;
+}
+
+.classes {
+  order: 3;
+}
+
+.reminders {
+  order: 4;
+}
+
+.coming {
+  order: 5;
+}
+
+/* Desktop: habits and reminders on the left; nudges, classes and countdowns on the right. */
+@media (min-width: 1024px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .main,
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .countdowns {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    overflow-x: visible;
+  }
 }

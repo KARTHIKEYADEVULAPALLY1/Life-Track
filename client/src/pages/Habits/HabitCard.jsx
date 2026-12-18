@@ -42,6 +42,7 @@ const repeatIcon = icon(
 
 // One habit as a row card (DESIGN.md section 6): the habits colour edge, name,
 // streak badge, progress bar with its words, the +1 button, and a quiet Edit.
+// Without onEdit (on Today) there is no Edit button.
 export default function HabitCard({ habit, onAdd, onEdit }) {
   const progressText = `${formatNumber(habit.count)} of ${formatNumber(habit.dailyTarget)} ${habit.unit}`;
 
@@ -69,9 +70,11 @@ export default function HabitCard({ habit, onAdd, onEdit }) {
         <Button aria-label={`Add 1 to ${habit.name}`} onClick={() => onAdd(habit.id, 1)}>
           +1
         </Button>
-        <Button variant="quiet" aria-label={`Edit ${habit.name}`} onClick={() => onEdit(habit)}>
-          Edit
-        </Button>
+        {onEdit && (
+          <Button variant="quiet" aria-label={`Edit ${habit.name}`} onClick={() => onEdit(habit)}>
+            Edit
+          </Button>
+        )}
       </div>
     </article>
   );

@@ -27,6 +27,12 @@ function todayInTimeZone(timeZone, now = new Date()) {
   return DateTime.fromJSDate(now, { zone: timeZone }).toISODate();
 }
 
+// Minutes since midnight where the user is, for example 13:30 is 810.
+function minutesOfDayInTimeZone(timeZone, now = new Date()) {
+  const { hour, minute } = DateTime.fromJSDate(now, { zone: timeZone });
+  return hour * 60 + minute;
+}
+
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 // True for a real calendar date written "YYYY-MM-DD". "2026-02-30" is not real.
@@ -58,6 +64,7 @@ module.exports = {
   isValidTimeOfDay,
   areMealTimesInOrder,
   todayInTimeZone,
+  minutesOfDayInTimeZone,
   isValidDateString,
   addDays,
   daysBetween,

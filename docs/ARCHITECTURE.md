@@ -87,7 +87,7 @@ Life-Track/
 │  │  ├─ services/           one file per area, plus geminiClient.js
 │  │  ├─ utils/              AppError.js, respond.js, hideCredentials.js, sessionCookie.js,
 │  │  │                      publicUser.js, dates.js, recurrence.js, attendanceMath.js, streak.js,
-│  │  │                      mealTimes.js, stock.js, ics.js, fileType.js
+│  │  │                      mealTimes.js, stock.js, ics.js, fileType.js, nudges.js
 │  │  ├─ middleware/         requestLog.js, noStore.js, auth.js, requireAdult.js, validate.js, rateLimit.js, upload.js,
 │  │  │                      notFound.js, errorHandler.js
 │  │  ├─ models/             User, Habit, HabitLog, Reminder, ReminderEvent, Subject,
