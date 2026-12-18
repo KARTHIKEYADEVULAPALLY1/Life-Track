@@ -3,6 +3,7 @@ const {
   isValidTimeOfDay,
   areMealTimesInOrder,
   todayInTimeZone,
+  minutesOfDayInTimeZone,
   isValidDateString,
   addDays,
   daysBetween,
@@ -105,5 +106,14 @@ describe('weekdayOf', () => {
     expect(weekdayOf('2026-12-21')).toBe(1); // Monday
     expect(weekdayOf('2026-12-18')).toBe(5); // Friday
     expect(weekdayOf('2026-12-19')).toBe(6); // Saturday
+  });
+});
+
+describe('minutesOfDayInTimeZone', () => {
+  test('is the local clock time in minutes since midnight', () => {
+    // 08:00 UTC is 13:30 in Asia/Kolkata (UTC+5:30) and 00:00 in Asia/Kolkata at 18:30 UTC.
+    expect(minutesOfDayInTimeZone('Asia/Kolkata', new Date('2026-12-17T08:00:00Z'))).toBe(810);
+    expect(minutesOfDayInTimeZone('Asia/Kolkata', new Date('2026-12-17T18:30:00Z'))).toBe(0);
+    expect(minutesOfDayInTimeZone('UTC', new Date('2026-12-17T23:59:00Z'))).toBe(1439);
   });
 });

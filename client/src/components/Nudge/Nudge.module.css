@@ -1,0 +1,31 @@
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.icon {
+  display: flex;
+}
+
+.warning .icon {
+  color: var(--color-warning);
+}
+
+.danger .icon {
+  color: var(--color-danger);
+}
+
+/* The sentence takes the free space, so the action sits to its right or wraps below it. */
+.message {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  overflow-wrap: anywhere;
+}
