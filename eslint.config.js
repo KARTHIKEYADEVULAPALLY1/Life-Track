@@ -16,6 +16,10 @@ const nodeGlobals = {
   process: 'readonly',
   console: 'readonly',
   __dirname: 'readonly',
+  Buffer: 'readonly',
+  setTimeout: 'readonly',
+  clearTimeout: 'readonly',
+  AbortController: 'readonly',
 };
 
 const jestGlobals = {
@@ -36,6 +40,8 @@ const browserGlobals = {
   fetch: 'readonly',
   setTimeout: 'readonly',
   clearTimeout: 'readonly',
+  FormData: 'readonly',
+  URLSearchParams: 'readonly',
 };
 
 module.exports = [

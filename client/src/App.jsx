@@ -5,6 +5,7 @@ import {
   AdultOnly,
   AppOnly,
   GuestOnly,
+  MedicineOnly,
   OnboardingOnly,
   StudentOnly,
 } from './components/RouteGuards/RouteGuards.jsx';
@@ -40,7 +41,9 @@ export default function App() {
           <Route path="/habits" element={<HabitsPage />} />
           <Route path="/reminders" element={<RemindersPage />} />
           <Route element={<AdultOnly />}>
-            <Route path="/reminders/upload" element={<UploadPrescriptionPage />} />
+            <Route element={<MedicineOnly />}>
+              <Route path="/reminders/upload" element={<UploadPrescriptionPage />} />
+            </Route>
           </Route>
           <Route element={<StudentOnly />}>
             <Route path="/attendance" element={<AttendancePage />} />

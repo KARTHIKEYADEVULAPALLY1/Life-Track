@@ -6,13 +6,24 @@ import EmptyState from '../../components/EmptyState/EmptyState.jsx';
 import Modal from '../../components/Modal/Modal.jsx';
 import Notice from '../../components/Notice/Notice.jsx';
 import Skeleton from '../../components/Skeleton/Skeleton.jsx';
+import Tabs from '../../components/Tabs/Tabs.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { formatDate } from '../../utils/reminderText.js';
 import styles from './AttendancePage.module.css';
 import ClassRow from './ClassRow.jsx';
+import ExamsTab from './ExamsTab.jsx';
+import HolidaysTab from './HolidaysTab.jsx';
 import OverallCard from './OverallCard.jsx';
-import SubjectStatsCard from './SubjectStatsCard.jsx';
+import SubjectsTab from './SubjectsTab.jsx';
+import TimetableTab from './TimetableTab.jsx';
 import WhatIfPlanner from './WhatIfPlanner.jsx';
+
+const TABS = [
+  { id: 'subjects', label: 'Subjects' },
+  { id: 'timetable', label: 'Timetable' },
+  { id: 'holidays', label: 'Holidays' },
+  { id: 'exams', label: 'Exams' },
+];
 
 // A unique name for one class on one date, used to block a second tap while one is in flight.
 const classKey = (slotId, date) => `${slotId}|${date}`;
@@ -29,6 +40,7 @@ export default function AttendancePage() {
   const [busyKeys, setBusyKeys] = useState([]);
   // The subject the what-if planner is open on, or null when it is closed.
   const [plannerSubjectId, setPlannerSubjectId] = useState(null);
+  const [tab, setTab] = useState('subjects');
 
   // The newest day, for code that runs after a tap and must not see an old copy.
   const dayRef = useRef(day);
@@ -77,6 +89,18 @@ export default function AttendancePage() {
       setStats(await getStats());
     } catch (error) {
       showToast({ variant: 'error', message: `Couldn't refresh the figures. ${error.message}` });
+    }
+  }
+
+  // After a subject, class or holiday changes, the figures and today's classes are read
+  // again without showing the loading state.
+  async function refreshOverview() {
+    try {
+      const [statsData, dayData] = await Promise.all([getStats(), getDay()]);
+      setStats(statsData);
+      setDay(dayData);
+    } catch (error) {
+      showToast({ variant: 'error', message: `Couldn't refresh the page. ${error.message}` });
     }
   }
 
@@ -151,23 +175,19 @@ export default function AttendancePage() {
     );
   }
 
-  function renderSubjects() {
-    return (
-      <section className={styles.group} aria-labelledby="subjects-heading">
-        <h2 id="subjects-heading">Subjects</h2>
-        <ul className={styles.list}>
-          {stats.subjects.map((subject) => (
-            <li key={subject.subjectId}>
-              <SubjectStatsCard
-                subject={subject}
-                threshold={stats.threshold}
-                onWhatIf={setPlannerSubjectId}
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
-    );
+  function renderTab() {
+    if (tab === 'subjects') {
+      return (
+        <SubjectsTab stats={stats} onWhatIf={setPlannerSubjectId} onChanged={refreshOverview} />
+      );
+    }
+    if (tab === 'timetable') {
+      return <TimetableTab subjects={stats.subjects} onChanged={refreshOverview} />;
+    }
+    if (tab === 'holidays') {
+      return <HolidaysTab onChanged={refreshOverview} />;
+    }
+    return <ExamsTab subjects={stats.subjects} />;
   }
 
   function renderBody() {
@@ -191,15 +211,19 @@ export default function AttendancePage() {
       );
     }
 
-    if (stats.subjects.length === 0) {
-      return <EmptyState message="Add your timetable to see attendance." />;
-    }
-
     return (
       <>
-        <OverallCard overall={stats.overall} threshold={stats.threshold} />
-        {renderToday()}
-        {renderSubjects()}
+        {stats.subjects.length === 0 ? (
+          <EmptyState message="Add your timetable to see attendance." />
+        ) : (
+          <>
+            <OverallCard overall={stats.overall} threshold={stats.threshold} />
+            {renderToday()}
+          </>
+        )}
+        <Tabs tabs={TABS} selected={tab} onSelect={setTab}>
+          {renderTab()}
+        </Tabs>
       </>
     );
   }

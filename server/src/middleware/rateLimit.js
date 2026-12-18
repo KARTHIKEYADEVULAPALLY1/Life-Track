@@ -17,4 +17,19 @@ const loginRateLimit = rateLimit({
   },
 });
 
-module.exports = { loginRateLimit };
+const ONE_HOUR_MS = 60 * 60 * 1000;
+
+// Prescription reading calls a paid outside service: 5 documents per hour per
+// signed-in user. Runs after requireAuth, so req.user is always set.
+const extractRateLimit = rateLimit({
+  windowMs: ONE_HOUR_MS,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user._id.toString(),
+  handler: (_req, _res, next) => {
+    next(new AppError(429, 'Too many documents this hour. Please try again later.'));
+  },
+});
+
+module.exports = { loginRateLimit, extractRateLimit };

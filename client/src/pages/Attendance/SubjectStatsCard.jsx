@@ -8,7 +8,7 @@ export default function SubjectStatsCard({ subject, threshold, onWhatIf }) {
     <article className={styles.card}>
       <h3 className={styles.name}>{subject.subjectName}</h3>
       <AttendanceFigures figures={subject} threshold={threshold} />
-      <div>
+      <div className={styles.actions}>
         <Button
           variant="secondary"
           aria-label={`What if I skip classes of ${subject.subjectName}`}

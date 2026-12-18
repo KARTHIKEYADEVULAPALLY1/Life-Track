@@ -47,7 +47,10 @@ export async function apiRequest(path, { method = 'GET', body } = {}) {
     headers: {},
   };
 
-  if (body !== undefined) {
+  if (body instanceof FormData) {
+    // A file upload. The browser sets the multipart Content-Type itself.
+    options.body = body;
+  } else if (body !== undefined) {
     options.headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(body);
   }

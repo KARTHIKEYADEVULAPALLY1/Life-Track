@@ -98,3 +98,9 @@
 - Caught: the real ics package writes the alert as TRIGGER:-PT0S, so Code0 corrected its own new test; simultaneous taps record one mark, never a 409 (tested)
 - Decision: browser notifications cut for time; the .ics calendar alert covers closed-app reminders (PRD section 14)
 - I verified: medicine reminder, Done/Undo stock change, low-stock badge and .ics import in the browser
+
+## 14. Attendance
+- Built: 5 models, pure attendance maths (canSkip, mustAttend, simulate) with hand-worked tests, every endpoint in API.md 6–10, Attendance page with timetable, holidays, exams and what-if planner; 429 tests passing
+- Caught: Code0 had hand-worked one expected value wrongly (mustAttend 5, correct 10) and fixed the test; I re-checked it with the formula n ≥ (T×held − attended) ÷ (1 − T)
+- Decision: desktop two-column layout skipped for time (single column)
+- I verified: subjects, timetable, marking with Undo, percentage change and what-if planner in the browser

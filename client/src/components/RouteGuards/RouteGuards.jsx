@@ -73,6 +73,13 @@ export function AdultOnly() {
   return user.isAdult ? <Outlet /> : <Navigate to="/reminders" replace />;
 }
 
+// Prescription reading also needs the Medicine profile. Sits inside AdultOnly.
+// The server answers 404 without it; this only keeps the screen out of reach.
+export function MedicineOnly() {
+  const { user } = useAuth();
+  return user.profiles.includes('medicine') ? <Outlet /> : <Navigate to="/reminders" replace />;
+}
+
 // Attendance: only for users with the Student profile. Sits inside AppOnly, so a user is
 // always signed in here. The server answers 404 to the same requests; this only keeps the
 // screen out of reach.

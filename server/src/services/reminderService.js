@@ -115,15 +115,18 @@ function buildMedicine(existing, sent, now) {
   return medicine;
 }
 
+// Several reminders as the API returns them, each with its stock.
+async function toReminderViews(user, reminders) {
+  const stocks = await loadStocks(user, reminders);
+  return reminders.map((reminder) =>
+    toReminderView(reminder, stocks.get(String(reminder._id)) || null),
+  );
+}
+
 async function listReminders(user, { category }) {
   const filter = category ? { user: user._id, category: { $in: category } } : { user: user._id };
   const reminders = await Reminder.find(filter).sort({ createdAt: 1 });
-  const stocks = await loadStocks(user, reminders);
-  return {
-    reminders: reminders.map((reminder) =>
-      toReminderView(reminder, stocks.get(String(reminder._id)) || null),
-    ),
-  };
+  return { reminders: await toReminderViews(user, reminders) };
 }
 
 async function createReminder(user, input) {
@@ -333,6 +336,7 @@ async function getIcs(user, reminderId) {
 }
 
 module.exports = {
+  toReminderViews,
   listReminders,
   createReminder,
   getReminder,
