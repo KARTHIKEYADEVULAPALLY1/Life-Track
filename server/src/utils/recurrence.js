@@ -1,15 +1,10 @@
 const { DateTime } = require('luxon');
 
-const { addDays } = require('./dates');
+const { addDays, weekdayOf } = require('./dates');
 
 // Works out when a reminder is due. Pure functions: nothing here reads the database.
 // A "reminder" is a plain object with the Reminder fields; "events" are the done/skipped
 // marks as { scheduledAt, status }. Rules: docs/API.md section 5 and DATABASE.md section 3.
-
-function weekdayOf(date) {
-  // Luxon: Monday = 1 ... Sunday = 7. The app uses 0 = Sunday ... 6 = Saturday.
-  return DateTime.fromISO(date, { zone: 'utc' }).weekday % 7;
-}
 
 function localDate(moment, timeZone) {
   return DateTime.fromJSDate(moment, { zone: timeZone }).toISODate();

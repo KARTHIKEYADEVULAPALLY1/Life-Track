@@ -40,6 +40,19 @@ function addDays(date, n) {
   return DateTime.fromISO(date, { zone: 'utc' }).plus({ days: n }).toISODate();
 }
 
+// The number of days from one "YYYY-MM-DD" date to another. Negative if "to" is earlier.
+function daysBetween(from, to) {
+  const start = DateTime.fromISO(from, { zone: 'utc' });
+  const end = DateTime.fromISO(to, { zone: 'utc' });
+  return Math.round(end.diff(start, 'days').days);
+}
+
+// The day of the week of a "YYYY-MM-DD" date: 0 = Sunday ... 6 = Saturday.
+function weekdayOf(date) {
+  // Luxon counts Monday = 1 ... Sunday = 7.
+  return DateTime.fromISO(date, { zone: 'utc' }).weekday % 7;
+}
+
 module.exports = {
   isValidTimeZone,
   isValidTimeOfDay,
@@ -47,4 +60,6 @@ module.exports = {
   todayInTimeZone,
   isValidDateString,
   addDays,
+  daysBetween,
+  weekdayOf,
 };

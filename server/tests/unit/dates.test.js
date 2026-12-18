@@ -5,6 +5,8 @@ const {
   todayInTimeZone,
   isValidDateString,
   addDays,
+  daysBetween,
+  weekdayOf,
 } = require('../../src/utils/dates');
 
 describe('isValidDateString', () => {
@@ -85,5 +87,23 @@ describe('todayInTimeZone', () => {
     expect(todayInTimeZone('Asia/Kolkata', lateEveningUtc)).toBe('2026-12-18');
     expect(todayInTimeZone('UTC', lateEveningUtc)).toBe('2026-12-17');
     expect(todayInTimeZone('America/New_York', lateEveningUtc)).toBe('2026-12-17');
+  });
+});
+
+describe('daysBetween', () => {
+  test('counts days forwards, backwards and across a month end', () => {
+    expect(daysBetween('2026-12-17', '2026-12-22')).toBe(5);
+    expect(daysBetween('2026-12-17', '2026-12-17')).toBe(0);
+    expect(daysBetween('2026-12-22', '2026-12-17')).toBe(-5);
+    expect(daysBetween('2026-12-30', '2027-01-02')).toBe(3);
+  });
+});
+
+describe('weekdayOf', () => {
+  test('0 is Sunday and 6 is Saturday', () => {
+    expect(weekdayOf('2026-12-20')).toBe(0); // Sunday
+    expect(weekdayOf('2026-12-21')).toBe(1); // Monday
+    expect(weekdayOf('2026-12-18')).toBe(5); // Friday
+    expect(weekdayOf('2026-12-19')).toBe(6); // Saturday
   });
 });

@@ -92,3 +92,9 @@
 - Built: 6 endpoints, pure streak function (14 unit tests), Habits page with one-tap +1, Undo and corrections; 206 tests passing
 - Caught: Mongoose 9 rejected the atomic "add and keep between 0 and max" update until updatePipeline was enabled; 6 simultaneous taps all counted (tested)
 - I verified: added, logged, undid, corrected and deleted a habit in the browser
+
+## 13. Reminders
+- Built: 8 endpoints, recurrence/stock/.ics utils with unit tests (incl. a daylight-saving case), Reminders page with Done/Skip/Undo, stock and calendar export; 303 tests passing
+- Caught: the real ics package writes the alert as TRIGGER:-PT0S, so Code0 corrected its own new test; simultaneous taps record one mark, never a 409 (tested)
+- Decision: browser notifications cut for time; the .ics calendar alert covers closed-app reminders (PRD section 14)
+- I verified: medicine reminder, Done/Undo stock change, low-stock badge and .ics import in the browser
