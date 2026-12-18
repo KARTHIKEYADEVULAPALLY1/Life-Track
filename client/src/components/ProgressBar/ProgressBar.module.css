@@ -1,0 +1,49 @@
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+/* 8 px high, full radius, sunken track (DESIGN.md section 6). */
+.track {
+  height: var(--space-2);
+  background: var(--color-sunken);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+.habits {
+  background: var(--color-cat-habits);
+}
+
+.classes {
+  background: var(--color-cat-classes);
+}
+
+.medicine {
+  background: var(--color-cat-medicine);
+}
+
+.care {
+  background: var(--color-cat-care);
+}
+
+.bookings {
+  background: var(--color-cat-bookings);
+}
+
+.neutral {
+  background: var(--color-cat-neutral);
+}

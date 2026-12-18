@@ -1,0 +1,12 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* The height of a habit row card, so the page does not jump when the data arrives. */
+.block {
+  height: 104px;
+  background: var(--color-sunken);
+  border-radius: var(--radius-card);
+}

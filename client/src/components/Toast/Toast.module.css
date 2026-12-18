@@ -1,0 +1,48 @@
+/* Opposite mode to the page: ink background, light text. */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  min-height: var(--touch-target);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-raised);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  animation: fade-in var(--duration-base) var(--ease-out);
+}
+
+.message {
+  flex: 1;
+}
+
+.button {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* The focus ring is ink-coloured, so on an ink toast it needs the other colour. */
+.button:focus-visible {
+  outline-color: var(--color-on-action);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

@@ -34,6 +34,8 @@ const browserGlobals = {
   document: 'readonly',
   console: 'readonly',
   fetch: 'readonly',
+  setTimeout: 'readonly',
+  clearTimeout: 'readonly',
 };
 
 module.exports = [

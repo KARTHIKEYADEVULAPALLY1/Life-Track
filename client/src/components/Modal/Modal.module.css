@@ -1,0 +1,80 @@
+/* A dimmed layer over the page. The dim uses the text colour at low strength, so it
+   works in light and dark mode without a raw colour. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-text) 45%, transparent);
+}
+
+/* Phone: a bottom sheet, full width, 12 px top radius, scrolls inside. */
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 90vh;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: slide-up var(--duration-base) var(--ease-out);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-sunken);
+}
+
+.body {
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+}
+
+/* Tablet and desktop: a centred dialog, 480 px at most. */
+@media (min-width: 720px) {
+  .backdrop {
+    align-items: center;
+  }
+
+  .dialog {
+    max-width: 480px;
+    border-radius: var(--radius-card);
+    padding-bottom: 0;
+    border: var(--border-width) solid var(--color-border);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
