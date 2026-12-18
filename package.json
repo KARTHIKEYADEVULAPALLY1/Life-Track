@@ -10,6 +10,7 @@
     "start": "npm start --prefix server",
     "test": "npm test --prefix server",
     "build": "npm run build --prefix client",
+    "seed": "npm run seed --prefix server",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
