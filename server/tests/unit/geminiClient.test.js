@@ -119,3 +119,70 @@ test('the request carries a GEMINI_TIMEOUT_MS time limit; when it fires the answ
   expect(timeoutSpy).toHaveBeenCalledWith(Number(process.env.GEMINI_TIMEOUT_MS));
   expect(fetchStub).toHaveBeenCalledTimes(1);
 });
+
+describe('the development-only error line', () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+  let logStub;
+
+  beforeEach(() => {
+    logStub = jest.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    process.env.NODE_ENV = originalNodeEnv;
+  });
+
+  function googleError(status, message) {
+    return { ok: false, status, json: async () => ({ error: { code: status, message } }) };
+  }
+
+  test("in development, an error status logs one line: the status and Google's message", async () => {
+    process.env.NODE_ENV = 'development';
+    fetchStub.mockResolvedValue(googleError(404, 'models/x is not found for API version v1beta'));
+
+    await expect(readPrescription(FILE, 'image/png')).rejects.toMatchObject({ statusCode: 502 });
+
+    expect(logStub).toHaveBeenCalledTimes(1);
+    expect(logStub).toHaveBeenCalledWith(
+      'Gemini error: 404 models/x is not found for API version v1beta',
+    );
+  });
+
+  test("Google's message is cut to 300 characters, and the key and file never appear", async () => {
+    process.env.NODE_ENV = 'development';
+    fetchStub.mockResolvedValue(googleError(400, 'x'.repeat(500)));
+
+    await expect(readPrescription(FILE, 'image/png')).rejects.toMatchObject({ statusCode: 502 });
+
+    const line = logStub.mock.calls[0][0];
+    expect(line).toBe(`Gemini error: 400 ${'x'.repeat(300)}`);
+    expect(line).not.toContain(process.env.GEMINI_API_KEY);
+    expect(line).not.toContain(FILE.toString('base64'));
+  });
+
+  test('in development, a request that never got an answer logs the error name and message', async () => {
+    process.env.NODE_ENV = 'development';
+    fetchStub.mockRejectedValue(new TypeError('fetch failed'));
+
+    await expect(readPrescription(FILE, 'image/png')).rejects.toMatchObject({ statusCode: 502 });
+
+    expect(logStub).toHaveBeenCalledWith('Gemini error: no response TypeError: fetch failed');
+  });
+
+  test('outside development nothing is logged', async () => {
+    fetchStub.mockResolvedValue(googleError(403, 'API key not valid'));
+
+    await expect(readPrescription(FILE, 'image/png')).rejects.toMatchObject({ statusCode: 502 });
+
+    expect(logStub).not.toHaveBeenCalled();
+  });
+
+  test('a successful answer is never logged, even in development', async () => {
+    process.env.NODE_ENV = 'development';
+    fetchStub.mockResolvedValue(geminiAnswer('{"medicines":[]}'));
+
+    await readPrescription(FILE, 'image/png');
+
+    expect(logStub).not.toHaveBeenCalled();
+  });
+});

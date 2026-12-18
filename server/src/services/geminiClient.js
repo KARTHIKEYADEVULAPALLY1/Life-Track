@@ -67,14 +67,34 @@ function answerText(body) {
   return parts.map((part) => part.text || '').join('');
 }
 
+// Only in development: one line that says why Google refused, to help find the cause.
+// It holds the status and Google's own error text, never the key, the file, the
+// instruction or a successful answer.
+function logGeminiError(status, message) {
+  if (process.env.NODE_ENV !== 'development') return;
+  console.error(`Gemini error: ${status} ${String(message).slice(0, 300)}`);
+}
+
+// Google's error answer is JSON: { error: { code, message, status } }.
+async function readGoogleErrorMessage(response) {
+  try {
+    const body = await response.json();
+    return body?.error?.message || '(no message)';
+  } catch (error) {
+    // Only the error's name: its message could quote the body.
+    return `(the error body could not be read: ${error.name})`;
+  }
+}
+
 // Sends the file to Gemini once (no retry) and returns the model's answer as text.
 // Any failure, including the time limit and an error status from Google, becomes a 502
 // with a message the user can read.
 async function readPrescription(fileBuffer, mimeType) {
   const url = `${GEMINI_URL}/${encodeURIComponent(process.env.GEMINI_MODEL)}:generateContent`;
 
+  let response;
   try {
-    const response = await fetch(url, {
+    response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -84,12 +104,21 @@ async function readPrescription(fileBuffer, mimeType) {
       // Aborts the request when the time limit passes.
       signal: AbortSignal.timeout(Number(process.env.GEMINI_TIMEOUT_MS)),
     });
-    if (!response.ok) {
-      throw new Error(`Gemini answered with status ${response.status}`);
-    }
+  } catch (error) {
+    // No answer at all: a network failure or the time limit.
+    logGeminiError('no response', `${error.name}: ${error.message}`);
+    throw new AppError(502, SERVICE_DOWN_MESSAGE);
+  }
+
+  if (!response.ok) {
+    logGeminiError(response.status, await readGoogleErrorMessage(response));
+    throw new AppError(502, SERVICE_DOWN_MESSAGE);
+  }
+
+  try {
     return answerText(await response.json());
   } catch {
-    // The reason is not logged: it could contain parts of the document or the answer.
+    // The reason is not logged: it could contain parts of the answer.
     throw new AppError(502, SERVICE_DOWN_MESSAGE);
   }
 }
