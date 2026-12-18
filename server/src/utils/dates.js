@@ -27,4 +27,24 @@ function todayInTimeZone(timeZone, now = new Date()) {
   return DateTime.fromJSDate(now, { zone: timeZone }).toISODate();
 }
 
-module.exports = { isValidTimeZone, isValidTimeOfDay, areMealTimesInOrder, todayInTimeZone };
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+// True for a real calendar date written "YYYY-MM-DD". "2026-02-30" is not real.
+function isValidDateString(value) {
+  return typeof value === 'string' && DATE_PATTERN.test(value) && DateTime.fromISO(value).isValid;
+}
+
+// The date n days after (or before, if n is negative) a "YYYY-MM-DD" date.
+// A date with no time zone is just a calendar day, so UTC is used to count days.
+function addDays(date, n) {
+  return DateTime.fromISO(date, { zone: 'utc' }).plus({ days: n }).toISODate();
+}
+
+module.exports = {
+  isValidTimeZone,
+  isValidTimeOfDay,
+  areMealTimesInOrder,
+  todayInTimeZone,
+  isValidDateString,
+  addDays,
+};

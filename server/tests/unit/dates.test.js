@@ -3,7 +3,37 @@ const {
   isValidTimeOfDay,
   areMealTimesInOrder,
   todayInTimeZone,
+  isValidDateString,
+  addDays,
 } = require('../../src/utils/dates');
+
+describe('isValidDateString', () => {
+  test('accepts real dates, including 29 February in a leap year', () => {
+    expect(isValidDateString('2026-12-17')).toBe(true);
+    expect(isValidDateString('2028-02-29')).toBe(true);
+  });
+
+  test('rejects impossible dates, wrong shapes and other types', () => {
+    expect(isValidDateString('2026-02-30')).toBe(false);
+    expect(isValidDateString('2027-02-29')).toBe(false);
+    expect(isValidDateString('2026-13-01')).toBe(false);
+    expect(isValidDateString('2026-1-5')).toBe(false);
+    expect(isValidDateString('2026-12-17T10:00:00Z')).toBe(false);
+    expect(isValidDateString('')).toBe(false);
+    expect(isValidDateString(20261217)).toBe(false);
+    expect(isValidDateString(undefined)).toBe(false);
+  });
+});
+
+describe('addDays', () => {
+  test('moves forward and back across month, year and leap-day boundaries', () => {
+    expect(addDays('2026-12-17', -1)).toBe('2026-12-16');
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+    expect(addDays('2028-03-01', -1)).toBe('2028-02-29');
+    expect(addDays('2026-12-17', 0)).toBe('2026-12-17');
+  });
+});
 
 describe('isValidTimeZone', () => {
   test('accepts real zone names', () => {
