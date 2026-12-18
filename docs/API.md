@@ -55,7 +55,7 @@ Every authenticated endpoint can return 401 and 500, and every endpoint with inp
 | `POST /api/auth/login` | 10 requests per 15 minutes | IP address |
 | `POST /api/medical/extract` | 5 requests per hour | Signed-in user |
 
-Over the limit returns 429 with a `Retry-After` header. Limits are held in server memory, which is enough for one server instance.
+Register has no rate limit (not built, PRD section 14). Over the limit returns 429 with a `Retry-After` header. Limits are held in server memory, which is enough for one server instance.
 
 ### Required environment variables
 
@@ -119,7 +119,7 @@ The full `.env.example` is in ARCHITECTURE.md. The client needs no environment v
 |---|---|---|---|---|
 | PUT | `/api/users/me/onboarding` | Yes | 200 | 409 |
 | PATCH | `/api/users/me` | Yes | 200 | — |
-| DELETE | `/api/users/me` | Yes | 200, clears cookie | — |
+| DELETE | `/api/users/me` | Yes | Not built (future scope) | — |
 
 **Validation.** `mealTimes.breakfast`, `.lunch`, `.dinner` are `"HH:mm"` and in that order. `profiles` is an array of `student`, `medicine`, `skinHair`, `fitness` without duplicates (may be empty). `attendanceThreshold` integer 1–100. `name` 1–80. `timeZone` valid IANA zone. PATCH accepts any subset of `name`, `mealTimes`, `profiles`, `attendanceThreshold`, `timeZone`; email and password cannot be changed in the MVP.
 
@@ -137,7 +137,7 @@ The full `.env.example` is in ARCHITECTURE.md. The client needs no environment v
 
 **PATCH /api/users/me** — request `{ "attendanceThreshold": 80 }`; response `data.user`, message `"Settings saved"`. Turning a profile on for the first time creates its presets; turning one off deletes nothing.
 
-**DELETE /api/users/me** *(lowest priority)* — request `{ "confirmEmail": "asha@example.com" }`, which must equal the account's email (otherwise 400), matching the typed confirmation in DESIGN.md. Deletes the user and every document they own. Response `{ "success": true, "data": null, "message": "Account deleted" }`.
+**DELETE /api/users/me** *(not built: future scope, PRD section 14)* — planned request `{ "confirmEmail": "asha@example.com" }`, which must equal the account's email (otherwise 400), matching the typed confirmation in DESIGN.md. Deletes the user and every document they own. Response `{ "success": true, "data": null, "message": "Account deleted" }`.
 
 ## 4. Habits and Logs
 
@@ -225,7 +225,7 @@ Streak: the number of consecutive days, ending today if today's target is met an
 
 Response: `data.reminder` in the shape above (`medicine` and `stock` null), message `"Reminder created"`.
 
-**GET /api/reminders/occurrences** — every occurrence on one day, in time order, with its state. Optional `?date=YYYY-MM-DD`. `status` is `pending` (not yet due), `done`, `skipped` or `missed` (past and unmarked). The client's once-a-minute notification check uses this list.
+**GET /api/reminders/occurrences** — every occurrence on one day, in time order, with its state. Optional `?date=YYYY-MM-DD`. `status` is `pending` (not yet due), `done`, `skipped` or `missed` (past and unmarked). Browser notifications are not built (PRD FR3.5); alerts come from the .ics file instead.
 
 ```json
 {
@@ -506,7 +506,7 @@ Each row becomes a recurring medicine reminder, every day, starting today and en
 
 ### Should have (not MVP)
 
-Built only after F1–F6 are finished and tested, in this order. Shapes are fixed when they are built.
+Not built (future scope, PRD section 14). Planned for after F1–F6, in this order; shapes are fixed when they are built.
 
 | Method | Path | Purpose |
 |---|---|---|

@@ -20,7 +20,7 @@ flowchart LR
 | Dev tooling | ESLint, Prettier (root package, development only) | One lint and format setup for both parts |
 | Build on Windows | @rollup/wasm-node, through an npm `overrides` entry in the client package | Vite bundles with Rollup, whose native file is blocked by Windows Application Control on the development machine. This is Rollup's official WebAssembly build: it loads no native file, at the cost of slower builds |
 | Styling | Plain CSS: variables + CSS modules | Required by DESIGN.md; no UI framework to learn or fight |
-| Charts | recharts | Only for the should-have weekly report; added when F8 is built |
+| Charts | recharts (not installed) | Only for the should-have weekly report; added if F8 is built. F8 is not built |
 | Backend | Express 5, one server | Smallest thing that does the job; async errors reach the error handler without wrappers |
 | Database | MongoDB Atlas with Mongoose 9 | Schema validation and indexes in code; free tier for the demo |
 | Validation | express-validator | Declarative rules per route on the server |
@@ -58,14 +58,14 @@ The rules that are easy to get wrong live in utils as pure functions so they can
 
 ## 3. Frontend Architecture
 
-- **Pages** match DESIGN.md section 12, one route each: Register, Login, Onboarding, Today, Habits, Reminders, Attendance, Upload Prescription, Settings (and Weekly Report later).
+- **Pages** match DESIGN.md section 12, one route each: Register, Login, Onboarding, Today, Habits, Reminders, Attendance, Upload Prescription, Settings. Weekly Report is not built (future scope).
 - **Route guards:** not signed in → Login; signed in but onboarding not completed → Onboarding; Attendance only with the Student profile; Upload Prescription only with the Medicine profile.
 - **Components** are the DESIGN.md section 6 set, each a folder with one component file and one CSS module. Pages compose them and hold no styling of their own beyond layout.
 - **State:** server data is fetched per page and kept in that page's state. Only two things are global, each in a React context: the signed-in user and the toast. No state library.
 - **API client:** one small wrapper around `fetch` that sends the cookie, unwraps `{ success, data, message }`, throws a typed error on failure, and sends the user to Login on 401. One file per resource on top of it.
 - **One-tap actions** update the screen first, then call the API; on failure they revert and show an error toast (DESIGN.md section 9).
-- **Notifications:** one timer in the app shell checks today's occurrences once a minute and shows a browser notification for each newly due one, only while the tab is open and only after the user grants permission (FR3.5).
-- **Theme:** a `data-theme` attribute on the root element switches the token values; the choice is kept in local storage. Nothing else is stored in the browser.
+- **Notifications:** not built (FR3.5, future scope). Reminder alerts come from the .ics calendar file, built on the server with the `ics` package.
+- **Theme:** dark mode follows the system setting through `@media (prefers-color-scheme: dark)` in the token file. A theme switch in Settings is not built (future scope). Nothing is stored in the browser.
 
 ## 4. Folder Structure
 
@@ -105,7 +105,7 @@ Life-Track/
       ├─ main.jsx, App.jsx   providers, routes, guards
       ├─ api/                client.js + one file per resource
       ├─ context/            AuthContext, ToastContext
-      ├─ hooks/              data loading, optimistic action, notifications, theme
+      ├─ hooks/              data loading, optimistic action
       ├─ components/         Card, Button, FormField, Modal, Toast, Notice, Nudge, EmptyState,
       │                      Badge, ProgressBar, CountdownCard, Skeleton, navigation,
       │                      AuthLayout (frame for Register, Login, Onboarding), RouteGuards,
@@ -281,7 +281,7 @@ Jest runs everything; Supertest calls the Express app directly; mongodb-memory-s
 |---|---|
 | **Unit** (utils, no database) | Attendance maths against at least five hand-worked cases including holidays and cancelled classes; `canSkip`, `mustAttend`, simulate; meal-time conversion for every frequency and food timing; streaks across gaps and around midnight in a non-UTC zone; recurrence (days of week, start and end dates, daylight-saving change); stock and days left; .ics content |
 | **Integration** (HTTP to database) | Register, login, logout; registration without age confirmation is rejected; two users cannot read or change each other's data on every resource; habit log upsert and double tap; marking an occurrence lowers stock and Undo restores it; attendance mark rules (holiday, wrong weekday); extract with the stub (success, timeout → 502, empty → 422, oversize → 413, wrong type → 422) and proof that extract writes nothing to any collection; confirm creates reminders with the right times and end date; rate limits return 429 |
-| **Manual checklist** (UI) | Each page's loading, empty and error states; one-tap actions with Undo; keyboard-only use; light and dark mode; a downloaded .ics opened in a real calendar; a browser notification firing |
+| **Manual checklist** (UI) | Each page's loading, empty and error states; one-tap actions with Undo; keyboard-only use; light and dark mode (system setting); a downloaded .ics opened in a real calendar |
 
 The success criteria in PRD section 13 map to these tests. The client has no automated tests in the MVP.
 
@@ -310,7 +310,7 @@ Before a demo: run the seed script against the demo database, and use only sampl
 | Server | One instance, one process | Several instances behind a load balancer; the app is already stateless apart from the rate-limit counters |
 | Rate limits | In server memory | A shared store (for example Redis) once there is more than one instance |
 | Sessions | 7-day JWT, no revocation | Short tokens with refresh, or a token version on the user, to allow "log out everywhere" |
-| Reminders | In-tab notifications and .ics | Web push with a service worker and a scheduled job |
+| Reminders | .ics calendar alerts only (in-tab notifications not built) | Web push with a service worker and a scheduled job |
 | Derived values | Computed on each read | Cached or stored summaries if a user's history makes reads slow; pagination on long lists |
 | AI | Gemini free tier, sample documents | Paid tier for real documents; a queue if extraction volume grows |
 | Files | Never stored | Still never stored; no storage service is planned |

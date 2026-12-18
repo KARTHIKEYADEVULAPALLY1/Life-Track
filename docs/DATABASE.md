@@ -278,7 +278,7 @@ The unique indexes also make double taps safe: two identical requests cannot cre
 | Reminder | Its ReminderEvents |
 | Subject | Its TimetableSlots, AttendanceRecords and Exams |
 | TimetableSlot | Nothing: past AttendanceRecords stay and still count for the subject |
-| User (account deletion) | Every document in every collection with that `user` |
+| User (account deletion, not built: future scope) | Every document in every collection with that `user` |
 
 ## 6. Sensitive Data
 
@@ -287,7 +287,7 @@ The unique indexes also make double taps safe: two identical requests cannot cre
 | Password | Only a bcrypt hash is stored. The hash is excluded from queries by default and never appears in a response or a log |
 | Prescription file | Held in server memory for one request, sent to Gemini, then released. Never written to disk, to the database or to a log |
 | Raw AI output | Not stored. Only rows the user confirmed are saved, as ordinary reminders |
-| Medicine reminders | Health data. Stored as normal reminders, readable only by their owner, removed on account deletion |
+| Medicine reminders | Health data. Stored as normal reminders, readable only by their owner. Would be removed on account deletion, which is not built yet |
 | Age | Only `isAdult` and `ageAnsweredAt`. No date of birth |
 | Email | Used for login only. Never shown to other users; there are no other-user views |
 | Session token | Lives only in the httpOnly cookie. Not stored in the database |

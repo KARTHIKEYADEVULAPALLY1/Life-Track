@@ -165,7 +165,7 @@ Each component is one CSS module. Variants are listed here; anything not listed 
 
 ### Notice
 - An inline, full-width block with an icon, text, and an optional action. Tint background, strong-tone icon, ink text.
-- Variants: info (neutral), warning, danger. Used for the "Not medical advice" and Gemini notices, the low-stock warning, the offline banner and the notification-permission note.
+- Variants: info (neutral), warning, danger. Used for the "Not medical advice" and Gemini notices, the low-stock warning and form errors. (The offline banner and notification-permission note were planned but are not built.)
 - Legal and privacy notices are never dismissible and never collapsed.
 
 ### Nudge
@@ -195,7 +195,7 @@ Each component is one CSS module. Variants are listed here; anything not listed 
 - **Phone and tablet:** fixed bottom bar, 56 high plus the device safe-area inset. Items: Today, Habits, Reminders, Attendance, Settings. Attendance appears only when the Student profile is on; the remaining items spread evenly.
 - **Desktop (1024 and up):** fixed left sidebar, 240 wide, same items in the same order, app name at the top, Log out at the bottom.
 - Every item has an icon and a visible label. The current item is shown by ink colour, 600 weight and a 3 px indicator bar (top edge on the bottom bar, left edge on the sidebar), not by colour alone.
-- Upload Prescription is not a nav item. It is reached from the Reminders page header and from the medicine section on Today, and only when the Medicine profile is on. Weekly Report (if built) is linked from the Today header.
+- Upload Prescription is not a nav item. It is reached from the Reminders page header and from the medicine section on Today, and only when the Medicine profile is on. Weekly Report is not built (future scope).
 - Sub-pages (edit, review, planner) show a back button and the page title at the top; the bottom bar stays visible except inside a sheet.
 - Register, Login and Onboarding have no navigation.
 
@@ -224,7 +224,7 @@ Every data section has all four states designed: loading, empty, error, ready. R
 | Attendance | Skeleton | "Add your timetable to see attendance."; a subject without records shows "no classes yet" | Retry; stats show "—" |
 | Prescription upload | Spinner with "Reading your document…" and a note that it can take up to 20 seconds | Not applicable | Wrong type or over 5 MB: message on the file field. Unreadable: "We couldn't read this clearly. Add manually." Service down: "Try again later." |
 | Auth | Button loading state | Not applicable | Wrong credentials and duplicate email as a notice above the button; missing age confirmation on the checkbox; expired session returns to Login with a notice |
-| Notifications | Not applicable | Not applicable | Permission denied: notice that reminders appear only in the app, with a pointer to the .ics download |
+| Notifications | Not built (PRD FR3.5) | — | — |
 
 ## 9. Interactions and Motion
 
@@ -243,7 +243,7 @@ Mobile-first: base styles are for phones; larger layouts are added at two breakp
 |---|---|
 | Below 720 (phone) | One column, bottom nav, modals as bottom sheets, countdowns scroll sideways, buttons full width in forms |
 | 720 to 1023 (tablet) | One column at 560 centred, bottom nav, modals as centred dialogs, countdowns in a grid |
-| 1024 and up (desktop) | Sidebar, content up to 960. Today and Attendance use two columns; forms stay one column at 560 |
+| 1024 and up (desktop) | Sidebar, content up to 960. Today uses two columns; every other page stays one column (a two-column Attendance layout was planned and is not built); forms stay one column at 560 |
 
 - Supported from 320 px wide. No horizontal page scroll at any width; only the countdown row and wide tables scroll inside themselves.
 - Tables (timetable, review rows) become stacked cards below 720.
@@ -279,7 +279,7 @@ All pages use the frame from section 5. Listed top to bottom.
 - Step 2: four profile cards (Student, Medicine, Skin & Hair, Fitness) as multi-select check cards, each with one line saying what it adds. Primary "Finish" lands on Today.
 
 ### Today
-- Title: "Today" with the date below it. Header action: Weekly Report link (if built).
+- Title: "Today" with the date below it. No header action (the planned Weekly Report link is not built).
 - Sections in order, each hidden when the user has nothing in it:
   1. **Nudges** (max three).
   2. **Habits:** row cards with progress bar, count text, streak, and the stepper.
@@ -323,11 +323,13 @@ All pages use the frame from section 5. Listed top to bottom.
 - Failure states as in section 8; each leads to the manual-add path.
 
 ### Settings
+**Built:** only the Account card (name, email, "Log out"). Everything else below is the planned design and is not built (future scope, PRD section 14).
 - Title "Settings". Sections as cards, in order: **Meal times** (three time fields), **Profiles** (four toggles; turning one off hides its features but says that data is kept), **Attendance threshold** (number field, Student only), **Notifications** (current permission state in words and an "Allow notifications" button; the denied note from section 8), **Appearance** (System / Light / Dark), **Account** (name, email, "Log out").
 - **Delete account** sits last, alone, as a danger button with a confirmation modal that requires typing the email. Lowest build priority, as in the PRD.
 - Each section saves on its own with its own button and its own success toast.
 
 ### Weekly Report (should have)
+*Not built: future scope.*
 - Title "This week" with previous/next week controls.
 - Three cards, each with a one-line summary sentence above the chart: habit completion per day (bars), attendance per subject (horizontal bars with the threshold tick), reminders done vs skipped (two labelled bars).
 - Charts use category strong tones, have axis labels and values written on or beside each bar, and each has a "Show as table" toggle.
