@@ -115,3 +115,11 @@
 - Issue: Claude's working copy was 18 commits behind main; I pushed my local work and had it update before building. Merged into main via pull request #1
 - I verified: habit +1 and Undo, class marking, reminder Done and the low-stock nudge on the Today page
 
+## 17. Debugging Gemini: "Try again later" on every upload
+- Symptom: every prescription upload returned 502 "Try again later", with no reason shown
+- How I narrowed it down: a plain fetch to the Gemini REST API returned STATUS 200, so key, model and network worked;
+  the app's SDK-based script printed nothing, so I had the SDK replaced with a direct fetch (one dependency fewer)
+- Still failing, so I added a development-only log line (never the key or file). It showed: 404 model not found
+- Root cause: a trailing space in GEMINI_MODEL in server/.env
+- Prevention: the server now refuses to start if GEMINI_MODEL has spaces, quotes or a models/ prefix (555 tests)
+- I verified: uploaded a fake prescription, reviewed the times, confirmed, and saw the reminders created
