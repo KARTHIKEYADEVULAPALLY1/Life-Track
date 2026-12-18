@@ -1,11 +1,11 @@
-const { GoogleGenAI } = require('@google/genai');
-
 const AppError = require('../utils/AppError');
 
 // The only module that talks to Google Gemini and the only one that reads the key
 // (docs/ARCHITECTURE.md section 8). It sends the file bytes with a fixed instruction:
 // no user text and no account details go to the model. Nothing here logs the file,
 // the instruction or the answer.
+// It calls Gemini's REST endpoint with Node's built-in fetch, not Google's SDK: on the
+// development machine the SDK's promise never settled, so every reading timed out as a 502.
 
 const INSTRUCTION =
   'This is a photo or scan of a medical prescription. List every medicine on it. ' +
@@ -40,25 +40,10 @@ const RESPONSE_SCHEMA = {
 };
 
 const SERVICE_DOWN_MESSAGE = 'Try again later.';
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-// Rejects after the time limit. The timer is returned so it can be cleared.
-function startTimeout(ms) {
-  let timer;
-  const promise = new Promise((_resolve, reject) => {
-    timer = setTimeout(() => reject(new Error('Gemini timed out')), ms);
-  });
-  return { promise, timer };
-}
-
-// Sends the file to Gemini once (no retry) and returns the model's answer as text.
-// Any failure, including the time limit, becomes a 502 with a message the user can read.
-async function readPrescription(fileBuffer, mimeType) {
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  const controller = new AbortController();
-  const timeout = startTimeout(Number(process.env.GEMINI_TIMEOUT_MS));
-
-  const request = ai.models.generateContent({
-    model: process.env.GEMINI_MODEL,
+function buildRequestBody(fileBuffer, mimeType) {
+  return {
     contents: [
       {
         role: 'user',
@@ -68,22 +53,44 @@ async function readPrescription(fileBuffer, mimeType) {
         ],
       },
     ],
-    config: {
+    generationConfig: {
       responseMimeType: 'application/json',
       responseJsonSchema: RESPONSE_SCHEMA,
-      abortSignal: controller.signal,
     },
-  });
+  };
+}
+
+// The model's answer is the text of the first candidate. A blocked or empty answer gives "",
+// which the medical service treats like any answer that is not valid JSON.
+function answerText(body) {
+  const parts = body.candidates?.[0]?.content?.parts || [];
+  return parts.map((part) => part.text || '').join('');
+}
+
+// Sends the file to Gemini once (no retry) and returns the model's answer as text.
+// Any failure, including the time limit and an error status from Google, becomes a 502
+// with a message the user can read.
+async function readPrescription(fileBuffer, mimeType) {
+  const url = `${GEMINI_URL}/${encodeURIComponent(process.env.GEMINI_MODEL)}:generateContent`;
 
   try {
-    const response = await Promise.race([request, timeout.promise]);
-    return response.text;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': process.env.GEMINI_API_KEY,
+      },
+      body: JSON.stringify(buildRequestBody(fileBuffer, mimeType)),
+      // Aborts the request when the time limit passes.
+      signal: AbortSignal.timeout(Number(process.env.GEMINI_TIMEOUT_MS)),
+    });
+    if (!response.ok) {
+      throw new Error(`Gemini answered with status ${response.status}`);
+    }
+    return answerText(await response.json());
   } catch {
     // The reason is not logged: it could contain parts of the document or the answer.
-    controller.abort();
     throw new AppError(502, SERVICE_DOWN_MESSAGE);
-  } finally {
-    clearTimeout(timeout.timer);
   }
 }
 

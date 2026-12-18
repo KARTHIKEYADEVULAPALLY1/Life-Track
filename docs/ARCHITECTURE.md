@@ -27,7 +27,7 @@ flowchart LR
 | Auth | jsonwebtoken, bcryptjs, cookie-parser | JWT in an httpOnly cookie; hashed passwords. bcryptjs is the bcrypt algorithm written in plain JavaScript with the same API as the `bcrypt` package. It is used because `bcrypt` ships a native `.node` file, which Windows Application Control blocks on the development machine. The hashes are standard bcrypt hashes |
 | Security | helmet, express-rate-limit | Standard headers; limits on login and upload |
 | Upload | multer, memory storage | The file never touches disk |
-| AI | Google's official Gen AI SDK for JavaScript | Sends the image or PDF straight to a vision model; no OCR library |
+| AI | Gemini's REST API, called with Node's built-in `fetch` (no SDK) | Sends the image or PDF straight to a vision model; no OCR library. Google's Gen AI SDK was dropped: on the Windows development machine its call never settled, so every reading timed out |
 | Calendar | ics | Generates the .ics file |
 | Time zones | luxon (server only) | Correct "today" and local-time-to-UTC conversion, including daylight-saving changes |
 | Tests | Jest, Supertest, mongodb-memory-server | Real HTTP and real queries without a network or a shared database |

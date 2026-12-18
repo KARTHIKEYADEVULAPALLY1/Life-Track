@@ -14,7 +14,6 @@
     "seed": "node --env-file=.env src/scripts/seed.js"
   },
   "dependencies": {
-    "@google/genai": "^3.11.1",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
     "express": "^5.1.0",
