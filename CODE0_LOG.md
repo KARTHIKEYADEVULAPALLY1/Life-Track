@@ -104,3 +104,9 @@
 - Caught: Code0 had hand-worked one expected value wrongly (mustAttend 5, correct 10) and fixed the test; I re-checked it with the formula n ≥ (T×held − attended) ÷ (1 − T)
 - Decision: desktop two-column layout skipped for time (single column)
 - I verified: subjects, timetable, marking with Undo, percentage change and what-if planner in the browser
+
+## 15. Prescription reading (Gemini)
+- Built: file type checked from bytes, memory-only upload, Gemini client with 20 s timeout and one attempt, AI output validated row by row as untrusted input, meal-time conversion, review-before-save flow; 503 tests passing
+- Safety: extract never writes to the database (a test counts every collection before and after); adults with the Medicine profile only; 5 readings per hour
+- I verified: uploaded a fake typed prescription, checked the suggested times against my meal times, edited a row, confirmed, and saw the reminders created
+
