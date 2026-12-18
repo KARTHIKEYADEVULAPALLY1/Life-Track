@@ -26,6 +26,12 @@ function isScheduledDate(reminder, date) {
   return reminder.daysOfWeek.includes(weekdayOf(date));
 }
 
+// The first moment of a local date and of the next one, as UTC dates: [start, end).
+function dayBounds(date, timeZone) {
+  const start = DateTime.fromISO(date, { zone: timeZone }).startOf('day');
+  return { start: start.toJSDate(), end: start.plus({ days: 1 }).toJSDate() };
+}
+
 // The first date a recurring reminder is due, or null if it never is
 // (for example the end date comes before the first chosen weekday).
 function firstScheduledDate(reminder) {
@@ -105,6 +111,7 @@ function occurrencesInRange(reminder, events, fromDate, toDate, timeZone, now = 
 }
 
 module.exports = {
+  dayBounds,
   firstScheduledDate,
   isOccurrence,
   occurrencesOnDate,
