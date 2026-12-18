@@ -39,7 +39,8 @@ erDiagram
         object mealTimes
         array profiles
         number attendanceThreshold
-        date ageConfirmedAt
+        boolean isAdult
+        date ageAnsweredAt
     }
     HABIT {
         ObjectId user FK
@@ -121,7 +122,8 @@ Every collection also belongs to USER through its `user` field; only the main li
 | `presetsApplied` | [String] | Profiles whose presets have already been created, so they are added only once |
 | `attendanceThreshold` | Number | Integer 1–100, default 75 |
 | `onboardingCompleted` | Boolean | Default false |
-| `ageConfirmedAt` | Date | Required. Set by the server at registration. No date of birth is stored |
+| `isAdult` | Boolean | Required. The answer to "Are you 18 or older?" at registration (`true` or `false`, both allowed). Decides access to prescription reading only |
+| `ageAnsweredAt` | Date | Required. Set by the server at registration. No date of birth is stored |
 
 ### Habit
 
@@ -286,7 +288,7 @@ The unique indexes also make double taps safe: two identical requests cannot cre
 | Prescription file | Held in server memory for one request, sent to Gemini, then released. Never written to disk, to the database or to a log |
 | Raw AI output | Not stored. Only rows the user confirmed are saved, as ordinary reminders |
 | Medicine reminders | Health data. Stored as normal reminders, readable only by their owner, removed on account deletion |
-| Age | Only `ageConfirmedAt`. No date of birth |
+| Age | Only `isAdult` and `ageAnsweredAt`. No date of birth |
 | Email | Used for login only. Never shown to other users; there are no other-user views |
 | Session token | Lives only in the httpOnly cookie. Not stored in the database |
 | Secrets | Database URI, JWT secret and Gemini key come from environment variables and are never committed |

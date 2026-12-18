@@ -269,7 +269,7 @@ All pages use the frame from section 5. Listed top to bottom.
 
 ### Register / Login
 - Centred single column, max 400, no navigation. App name and tagline ("Less typing, more tracking."), then the form, then a link to the other page.
-- Register: name, email, password (with show/hide), required checkbox "I confirm I am 18 or older", primary "Create account".
+- Register: name, email, password (with show/hide), required Yes/No question "Are you 18 or older?" (two radio options, both allowed), primary "Create account".
 - Login: email, password, primary "Log in".
 - Errors as in section 8.
 

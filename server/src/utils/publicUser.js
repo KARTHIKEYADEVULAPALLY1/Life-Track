@@ -14,6 +14,7 @@ function toPublicUser(user) {
     profiles: [...user.profiles],
     attendanceThreshold: user.attendanceThreshold,
     onboardingCompleted: user.onboardingCompleted,
+    isAdult: user.isAdult,
   };
 }
 

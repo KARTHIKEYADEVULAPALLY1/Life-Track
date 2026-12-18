@@ -32,10 +32,11 @@ const registerRules = [
     .isLength({ min: 8, max: 72 })
     .withMessage('Use 8 to 72 characters'),
   body('timeZone').custom(isValidTimeZone).withMessage('Your time zone was not recognised'),
-  // Must be the JSON value true, not the text "true" or the number 1.
-  body('ageConfirmed')
-    .custom((value) => value === true)
-    .withMessage('You must confirm you are 18 or older'),
+  // Both answers are allowed, but it must be the JSON value true or false:
+  // not missing, not the text "true", not the number 1.
+  body('isAdult')
+    .custom((value) => value === true || value === false)
+    .withMessage('Choose Yes or No'),
 ];
 
 const loginRules = [

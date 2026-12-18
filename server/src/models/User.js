@@ -65,8 +65,10 @@ const userSchema = new mongoose.Schema(
       validate: { validator: Number.isInteger, message: 'Must be a whole number' },
     },
     onboardingCompleted: { type: Boolean, default: false },
+    // The answer to "Are you 18 or older?". Only prescription reading depends on it.
+    isAdult: { type: Boolean, required: true },
     // Set by the server at registration. No date of birth is stored.
-    ageConfirmedAt: { type: Date, required: true },
+    ageAnsweredAt: { type: Date, required: true },
   },
   // versionKey false: Mongoose normally refuses a save when another save changed a
   // list (profiles) in between. For settings the later save should simply win.

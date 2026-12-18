@@ -88,7 +88,7 @@ Life-Track/
 │  │  ├─ utils/              AppError.js, respond.js, hideCredentials.js, sessionCookie.js,
 │  │  │                      publicUser.js, dates.js, recurrence.js, attendanceMath.js, streak.js,
 │  │  │                      mealTimes.js, stock.js, ics.js, fileType.js
-│  │  ├─ middleware/         requestLog.js, noStore.js, auth.js, validate.js, rateLimit.js, upload.js,
+│  │  ├─ middleware/         requestLog.js, noStore.js, auth.js, requireAdult.js, validate.js, rateLimit.js, upload.js,
 │  │  │                      notFound.js, errorHandler.js
 │  │  ├─ models/             User, Habit, HabitLog, Reminder, ReminderEvent, Subject,
 │  │  │                      TimetableSlot, Holiday, AttendanceRecord, Exam
@@ -167,7 +167,7 @@ Life-Track/
 
 ## 6. Authentication and Authorisation
 
-- **Register:** validate input, require the age confirmation, hash the password with bcryptjs (cost 12), save `ageConfirmedAt`, sign a token, set the cookie.
+- **Register:** validate input, require an answer to the age question (Yes or No), hash the password with bcryptjs (cost 12), save `isAdult` and `ageAnsweredAt`, sign a token, set the cookie.
 - **Login:** look up by email, compare with bcryptjs, same error for an unknown email and a wrong password, rate-limited per IP.
 - **Token:** a JWT signed with `JWT_SECRET` (HS256) holding only the user id, valid 7 days. No refresh tokens in the MVP.
 - **Cookie:** name `lt_session`, `httpOnly`, `sameSite=lax`, `secure` in production, path `/`, 7-day lifetime. JavaScript in the page cannot read it.

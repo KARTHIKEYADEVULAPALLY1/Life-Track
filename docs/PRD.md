@@ -23,7 +23,7 @@ Labels used: **[A#]** is an assumption. Decisions that needed approval are now r
 
 A single user can hold several profiles at once, for example Student and Medicine.
 
-LifeTrack is intended for users aged 18 and over.
+LifeTrack is open to all age groups. Only the AI prescription-reading feature (F6) is restricted to users aged 18 and over, because Google's Gemini API terms require users of the AI feature to be 18 or older. Everything else, including adding medicine reminders by hand, is available to everyone.
 
 ## 2. Core User Journeys
 
@@ -57,7 +57,7 @@ LifeTrack is intended for users aged 18 and over.
   - Medicine: the Medicine reminders and Upload Prescription entry points are enabled.
   - Skin & Hair: habit "Face wash ×2/day" and reminders for skincare and haircare.
   - Fitness: habits "Water 8 glasses", "Walk 3 km" and a gym reminder.
-- **FR1.5** Registration includes a required checkbox "I confirm I am 18 or older". The server rejects registration with 400 if it is not confirmed. Only `ageConfirmedAt` (a timestamp) is stored; no date of birth.
+- **FR1.5** Registration includes a required Yes/No question "Are you 18 or older?". Both answers are allowed. The server rejects registration with 400 if the question is not answered. Only `isAdult` (true or false) and `ageAnsweredAt` (a timestamp) are stored; no date of birth. The answer decides access to prescription reading (FR6.9) and nothing else.
 
 ### F2. Daily habits
 - **FR2.1** Create, edit and delete a habit with name, unit and daily target.
@@ -108,6 +108,8 @@ LifeTrack is intended for users aged 18 and over.
 - **FR6.7** If extraction fails or returns nothing, the user sees a clear message and may add medicines manually.
 - **FR6.8** Before uploading, the screen states that the document is sent to Google Gemini to be read, is not stored by LifeTrack, and should be a sample document during the demo. This notice appears together with the "Not medical advice" notice from FR6.5.
 
+- **FR6.9** Prescription reading is for users aged 18 and over. The server answers `extract`, `suggest-times` and `confirm` with 403 and the message "Reading prescriptions is available for users aged 18 and over. You can still add medicines by hand." unless `isAdult` is true. The client hides the Upload Prescription entry for users who are not adults. Adding medicine reminders by hand stays available to everyone.
+
 ### F7. (Should have) Timetable from a photo
 Reuses the F6 flow (upload, AI extraction, mandatory review, confirm) with a timetable schema. Build only if F1–F6 are finished and tested.
 
@@ -151,7 +153,7 @@ There is a single role, User. A user can create, read, update and delete only th
 
 Entities and their key fields (names are indicative; the coding agent defines the final schema):
 
-- **User:** name, email (unique), password hash, time zone, meal times, profiles, attendance threshold, ageConfirmedAt.
+- **User:** name, email (unique), password hash, time zone, meal times, profiles, attendance threshold, isAdult, ageAnsweredAt.
 - **Habit:** user, name, unit, daily target, active flag.
 - **HabitLog:** user, habit, date, count.
 - **Reminder:** user, title, category, type (recurring or one-time), times of day, days of week, start date, end date or one-time datetime, notes. For medicine: dose, tablets per intake, stock, stock-warning threshold.
@@ -190,7 +192,7 @@ No third-party login, email, SMS or WhatsApp in the MVP.
 | Habits / Reminders | Skeleton list | Prompt to add the first item, or to enable a profile | Inline retry. Form errors shown per field. |
 | Attendance | Skeleton | "Add your timetable to see attendance." Shows "no classes yet" for a subject with no records. | Retry. Stats show "—" if there is no data (never divide by zero). |
 | Prescription upload | Spinner with "Reading your document…" | n/a | Unsupported type or oversize file: message. Unreadable or empty extraction: "We couldn't read this clearly. Add manually." AI service down: "Try again later." |
-| Auth | Button spinner | n/a | Wrong credentials, duplicate email, missing age confirmation, expired session (redirect to login) |
+| Auth | Button spinner | n/a | Wrong credentials, duplicate email, age question not answered, expired session (redirect to login) |
 | Notifications | n/a | n/a | If permission is denied, a note explaining that reminders will appear only in the app, and a pointer to .ics |
 | Network | n/a | n/a | A global banner for offline or server errors. Failed saves keep the user's input. |
 
@@ -216,7 +218,8 @@ WhatsApp group import · push notifications when the app is closed · gym calori
 6. Medicine stock decreases on "done" and triggers the low-stock warning and nudge.
 7. Every MVP page has working loading, empty and error states.
 8. The README, API list and AI-usage log are complete, and the developer can explain each part.
-9. Registration without age confirmation is rejected (covered by a test).
+9. Registration works with the answer Yes and with the answer No, and is rejected when the age question is not answered (covered by tests).
+10. The medical endpoints return 403 for a user who is not an adult (covered by a test of the age middleware).
 
 ## 14. Known Limitations
 
@@ -228,6 +231,7 @@ WhatsApp group import · push notifications when the app is closed · gym calori
 - AI extraction needs an internet connection and a third-party API (Gemini free tier, which has usage limits), and may be slower or unavailable at times.
 - Single time zone per user. No offline use.
 - On the Gemini free tier, Google may use submitted content and responses to improve its products, and human reviewers may read them. During development and the demo, only sample or fake prescriptions are used, never real patient documents.
+- The age answer is self-declared and not verified. Verified parental consent for users under 18 is not implemented; a real launch would need it under data-protection law for children's data.
 
 ## 15. Decisions and Assumptions: Resolved
 
@@ -243,7 +247,7 @@ WhatsApp group import · push notifications when the app is closed · gym calori
 - **A9** Account deletion stays, at the lowest priority: sections 6 and 11.
 - **FR3.5** Client-side check every minute while the app is open.
 - **AI privacy note** Free-tier data use, sample documents only, paid tier for real deployment, upload-screen notice: sections 5, 9 and 14, FR6.8.
-- **18+** Intended for adults, with a required age confirmation at registration: section 1, FR1.5, sections 8, 10 and 13.
+- **All ages, AI feature 18+** Open to all ages. Registration asks a required Yes/No question "Are you 18 or older?"; only prescription reading is limited to adults, because the Gemini API terms require it: section 1, FR1.5, FR6.9, sections 8, 10, 13 and 14.
 
 **Assumptions still standing:**
 

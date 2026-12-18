@@ -37,6 +37,7 @@ On a validation error (400), `data` lists the fields:
 |---|---|---|
 | 400 | Validation failed | Missing, malformed or out-of-range input; age not confirmed; no file attached |
 | 401 | Not signed in | No cookie, expired or invalid cookie, wrong email or password |
+| 403 | Not allowed | A signed-in user who is not an adult (`isAdult` is false) uses a medical endpoint: "Reading prescriptions is available for users aged 18 and over. You can still add medicines by hand." |
 | 404 | Not found | Unknown id, or an id owned by another user; unknown route; a feature whose profile is switched off |
 | 409 | Conflict | Email already registered; duplicate subject name; onboarding already completed |
 | 413 | Too large | Uploaded file over 5 MB; JSON body over 100 kB |
@@ -83,12 +84,12 @@ The full `.env.example` is in ARCHITECTURE.md. The client needs no environment v
 | POST | `/api/auth/logout` | No | 200, clears cookie | — |
 | GET | `/api/auth/me` | Yes | 200 | — |
 
-**Validation.** `name` 1–80. `email` valid, max 254. `password` 8–72 characters. `timeZone` a valid IANA zone. `ageConfirmed` must be exactly `true`, otherwise 400. Login gives the same 401 message for an unknown email and a wrong password.
+**Validation.** `name` 1–80. `email` valid, max 254. `password` 8–72 characters. `timeZone` a valid IANA zone. `isAdult` is the answer to "Are you 18 or older?" and must be exactly `true` or `false` (both allowed); missing or any other value is 400. It decides access to the medical endpoints (section 12). Login gives the same 401 message for an unknown email and a wrong password.
 
 **POST /api/auth/register**
 
 ```json
-{ "name": "Asha", "email": "asha@example.com", "password": "correct-horse-42", "timeZone": "Asia/Kolkata", "ageConfirmed": true }
+{ "name": "Asha", "email": "asha@example.com", "password": "correct-horse-42", "timeZone": "Asia/Kolkata", "isAdult": true }
 ```
 
 ```json
@@ -99,7 +100,7 @@ The full `.env.example` is in ARCHITECTURE.md. The client needs no environment v
       "id": "665f1c2e9b1e4a0012ab34cd", "name": "Asha", "email": "asha@example.com",
       "timeZone": "Asia/Kolkata",
       "mealTimes": { "breakfast": "08:00", "lunch": "13:00", "dinner": "20:00" },
-      "profiles": [], "attendanceThreshold": 75, "onboardingCompleted": false
+      "profiles": [], "attendanceThreshold": 75, "onboardingCompleted": false, "isAdult": true
     }
   },
   "message": "Account created"
@@ -436,11 +437,11 @@ One call for the whole Today page, so it loads in a single round trip. No input.
 
 | Method | Path | Auth | Success | Extra errors |
 |---|---|---|---|---|
-| POST | `/api/medical/extract` | Yes | 200 (draft only) | 404, 413, 422, 429, 502 |
-| GET | `/api/medical/suggest-times` | Yes | 200 | 404 |
-| POST | `/api/medical/confirm` | Yes | 201 | 404 |
+| POST | `/api/medical/extract` | Yes | 200 (draft only) | 403, 404, 413, 422, 429, 502 |
+| GET | `/api/medical/suggest-times` | Yes | 200 | 403, 404 |
+| POST | `/api/medical/confirm` | Yes | 201 | 403, 404 |
 
-All three require the `medicine` profile to be on (otherwise 404). Extract **saves nothing**: it returns a draft for the review screen. Only confirm creates reminders, and it treats what it receives as untrusted user input, whatever the AI said.
+All three are for adults only: a user whose `isAdult` is false gets 403 with the message "Reading prescriptions is available for users aged 18 and over. You can still add medicines by hand." This is checked after sign-in (401) and before the profile check. Adding a medicine reminder by hand through the reminders endpoints is open to everyone. All three also require the `medicine` profile to be on (otherwise 404). Extract **saves nothing**: it returns a draft for the review screen. Only confirm creates reminders, and it treats what it receives as untrusted user input, whatever the AI said.
 
 **POST /api/medical/extract**
 

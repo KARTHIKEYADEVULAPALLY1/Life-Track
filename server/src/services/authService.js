@@ -24,15 +24,16 @@ function createSessionToken(userId) {
   });
 }
 
-async function registerUser({ name, email, password, timeZone }) {
+async function registerUser({ name, email, password, timeZone, isAdult }) {
   const existingUser = await User.findOne({ email });
   if (existingUser) {
     throw new AppError(409, 'An account with this email already exists');
   }
 
   const passwordHash = await bcrypt.hash(password, HASH_COST);
-  // Reaching here means the request confirmed the user is 18 or older (see the validator).
-  return User.create({ name, email, passwordHash, timeZone, ageConfirmedAt: new Date() });
+  // isAdult is the user's own answer (true or false, checked by the validator).
+  // The time it was given is set here, never taken from the request.
+  return User.create({ name, email, passwordHash, timeZone, isAdult, ageAnsweredAt: new Date() });
 }
 
 async function loginUser({ email, password }) {
