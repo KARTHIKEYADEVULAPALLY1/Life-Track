@@ -110,3 +110,8 @@
 - Safety: extract never writes to the database (a test counts every collection before and after); adults with the Medicine profile only; 5 readings per hour
 - I verified: uploaded a fake typed prescription, checked the suggested times against my meal times, edited a row, confirmed, and saw the reminders created
 
+## 16. Today dashboard (built with Claude)
+- Built: GET /api/dashboard/today reusing the existing services, pure nudge rules with unit tests, new Today page with one-tap actions and Undo; 526 tests passing
+- Issue: Claude's working copy was 18 commits behind main; I pushed my local work and had it update before building. Merged into main via pull request #1
+- I verified: habit +1 and Undo, class marking, reminder Done and the low-stock nudge on the Today page
+
