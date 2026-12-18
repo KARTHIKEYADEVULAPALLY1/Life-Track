@@ -4,22 +4,28 @@ import { Link } from 'react-router-dom';
 import AuthLayout from '../../components/AuthLayout/AuthLayout.jsx';
 import styles from '../../components/AuthLayout/AuthLayout.module.css';
 import Button from '../../components/Button/Button.jsx';
-import CheckboxField from '../../components/FormField/CheckboxField.jsx';
 import FormField from '../../components/FormField/FormField.jsx';
+import RadioGroupField from '../../components/FormField/RadioGroupField.jsx';
 import Notice from '../../components/Notice/Notice.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { focusFirstInvalidField } from '../../utils/forms.js';
 
-const FIELD_ORDER = ['name', 'email', 'password', 'ageConfirmed'];
+const FIELD_ORDER = ['name', 'email', 'password', 'isAdult'];
+
+// Both answers are allowed. Only prescription reading needs "Yes".
+const AGE_OPTIONS = [
+  { value: true, label: 'Yes' },
+  { value: false, label: 'No' },
+];
 
 // The same rules as the server (docs/API.md section 2), checked first in the
 // browser so the user gets an answer without waiting. The server checks again.
-function findErrors({ name, email, password, ageConfirmed }) {
+function findErrors({ name, email, password, isAdult }) {
   const errors = {};
   if (!name.trim()) errors.name = 'Enter your name';
   if (!email.trim()) errors.email = 'Enter your email address';
   if (password.length < 8 || password.length > 72) errors.password = 'Use 8 to 72 characters';
-  if (!ageConfirmed) errors.ageConfirmed = 'You must confirm you are 18 or older';
+  if (isAdult === null) errors.isAdult = 'Choose Yes or No';
   return errors;
 }
 
@@ -29,7 +35,8 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  // null until the user picks Yes or No.
+  const [isAdult, setIsAdult] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -43,7 +50,7 @@ export default function RegisterPage() {
     event.preventDefault();
     setFormError('');
 
-    const errors = findErrors({ name, email, password, ageConfirmed });
+    const errors = findErrors({ name, email, password, isAdult });
     if (Object.keys(errors).length > 0) {
       showFieldErrors(errors);
       return;
@@ -55,7 +62,7 @@ export default function RegisterPage() {
       // The browser knows the user's time zone, for example "Asia/Kolkata".
       const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       // On success the route guard sees the new user and moves on to onboarding.
-      await register({ name, email, password, timeZone, ageConfirmed });
+      await register({ name, email, password, timeZone, isAdult });
     } catch (error) {
       setSaving(false);
       if (error.fields) {
@@ -115,12 +122,13 @@ export default function RegisterPage() {
           error={fieldErrors.password}
           trailing={showHideButton}
         />
-        <CheckboxField
-          id="ageConfirmed"
-          label="I confirm I am 18 or older"
-          checked={ageConfirmed}
-          onChange={setAgeConfirmed}
-          error={fieldErrors.ageConfirmed}
+        <RadioGroupField
+          id="isAdult"
+          legend="Are you 18 or older?"
+          options={AGE_OPTIONS}
+          value={isAdult}
+          onChange={setIsAdult}
+          error={fieldErrors.isAdult}
         />
 
         {formError && <Notice variant="danger">{formError}</Notice>}

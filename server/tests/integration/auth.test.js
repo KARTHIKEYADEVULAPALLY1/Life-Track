@@ -75,16 +75,37 @@ describe('POST /api/auth/register', () => {
     expect(stored.passwordHash).toBeUndefined();
   });
 
-  test('register records when the age was confirmed', async () => {
+  test('register with Yes stores isAdult true and when the question was answered', async () => {
     const before = Date.now();
-    await request(app).post(REGISTER).send(validRegistration());
+    await request(app)
+      .post(REGISTER)
+      .send(validRegistration({ isAdult: true }));
 
     const stored = await User.findOne({ email: 'asha@example.com' });
 
-    expect(stored.ageConfirmedAt).toBeInstanceOf(Date);
+    expect(stored.isAdult).toBe(true);
+    expect(stored.ageAnsweredAt).toBeInstanceOf(Date);
     // One second of slack in case the stored date is rounded.
-    expect(stored.ageConfirmedAt.getTime()).toBeGreaterThanOrEqual(before - 1000);
-    expect(stored.ageConfirmedAt.getTime()).toBeLessThanOrEqual(Date.now() + 1000);
+    expect(stored.ageAnsweredAt.getTime()).toBeGreaterThanOrEqual(before - 1000);
+    expect(stored.ageAnsweredAt.getTime()).toBeLessThanOrEqual(Date.now() + 1000);
+  });
+
+  test('register with No is allowed: 201, isAdult false, signed in', async () => {
+    const agent = request.agent(app);
+
+    const response = await agent.post(REGISTER).send(validRegistration({ isAdult: false }));
+
+    expect(response.status).toBe(201);
+    expect(response.body.data).toEqual({ user: userShape({ isAdult: false }) });
+    expect(sessionCookie(response)).toBeDefined();
+
+    const stored = await User.findOne({ email: 'asha@example.com' });
+    expect(stored.isAdult).toBe(false);
+    expect(stored.ageAnsweredAt).toBeInstanceOf(Date);
+
+    const me = await agent.get(ME);
+    expect(me.status).toBe(200);
+    expect(me.body.data.user.isAdult).toBe(false);
   });
 
   test('register signs the user in: /me works straight afterwards', async () => {
@@ -131,14 +152,15 @@ describe('POST /api/auth/register', () => {
 
   test.each([
     ['missing', undefined],
-    ['false', false],
     ['the string "true"', 'true'],
+    ['the number 1', 1],
+    ['null', null],
   ])(
-    'registering without age confirmation returns 400 (ageConfirmed is %s)',
-    async (_label, ageConfirmed) => {
-      const response = await request(app).post(REGISTER).send(validRegistration({ ageConfirmed }));
+    'registering without a Yes or No answer returns 400 (isAdult is %s)',
+    async (_label, isAdult) => {
+      const response = await request(app).post(REGISTER).send(validRegistration({ isAdult }));
 
-      expectValidationError(response, 'ageConfirmed');
+      expectValidationError(response, 'isAdult');
       expect(sessionCookie(response)).toBeUndefined();
       expect(await User.countDocuments()).toBe(0);
     },
@@ -176,7 +198,7 @@ describe('POST /api/auth/register', () => {
         validRegistration({
           onboardingCompleted: true,
           presetsApplied: ['fitness'],
-          ageConfirmedAt: '2000-01-01T00:00:00.000Z',
+          ageAnsweredAt: '2000-01-01T00:00:00.000Z',
           passwordHash: 'not-a-real-hash',
         }),
       );
@@ -187,7 +209,7 @@ describe('POST /api/auth/register', () => {
     const stored = await User.findOne({ email: 'asha@example.com' }).select('+passwordHash');
     expect(stored.onboardingCompleted).toBe(false);
     expect(stored.presetsApplied).toHaveLength(0);
-    expect(stored.ageConfirmedAt.getUTCFullYear()).not.toBe(2000);
+    expect(stored.ageAnsweredAt.getUTCFullYear()).not.toBe(2000);
     expect(stored.passwordHash).not.toBe('not-a-real-hash');
   });
 });

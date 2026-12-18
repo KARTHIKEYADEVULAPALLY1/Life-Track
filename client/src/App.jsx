@@ -1,7 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import AppShell from './components/navigation/AppShell.jsx';
-import { AppOnly, GuestOnly, OnboardingOnly } from './components/RouteGuards/RouteGuards.jsx';
+import {
+  AdultOnly,
+  AppOnly,
+  GuestOnly,
+  OnboardingOnly,
+} from './components/RouteGuards/RouteGuards.jsx';
 import RegisterPage from './pages/Register/RegisterPage.jsx';
 import LoginPage from './pages/Login/LoginPage.jsx';
 import OnboardingPage from './pages/Onboarding/OnboardingPage.jsx';
@@ -33,7 +38,9 @@ export default function App() {
           <Route path="/" element={<TodayPage />} />
           <Route path="/habits" element={<HabitsPage />} />
           <Route path="/reminders" element={<RemindersPage />} />
-          <Route path="/reminders/upload" element={<UploadPrescriptionPage />} />
+          <Route element={<AdultOnly />}>
+            <Route path="/reminders/upload" element={<UploadPrescriptionPage />} />
+          </Route>
           <Route path="/attendance" element={<AttendancePage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>

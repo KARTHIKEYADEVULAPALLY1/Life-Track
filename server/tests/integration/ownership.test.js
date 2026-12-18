@@ -148,7 +148,8 @@ describe("protected fields in A's PATCH body are ignored", () => {
     passwordHash: 'not-a-real-hash',
     presetsApplied: ['fitness', 'skinHair'],
     onboardingCompleted: true,
-    ageConfirmedAt: '2000-01-01T00:00:00.000Z',
+    ageAnsweredAt: '2000-01-01T00:00:00.000Z',
+    isAdult: false,
   });
 
   test('user, id and _id cannot be used to act as B', async () => {
@@ -165,7 +166,7 @@ describe("protected fields in A's PATCH body are ignored", () => {
     expect(await User.countDocuments()).toBe(2);
   });
 
-  test('email, passwordHash, presetsApplied, onboardingCompleted and ageConfirmedAt stay as they were', async () => {
+  test('email, passwordHash, presetsApplied, onboardingCompleted, isAdult and ageAnsweredAt stay as they were', async () => {
     const before = await storedUser(userA.id);
 
     const response = await agentA
@@ -183,7 +184,8 @@ describe("protected fields in A's PATCH body are ignored", () => {
     expect(after.passwordHash).toBe(before.passwordHash);
     expect(after.presetsApplied).toEqual(before.presetsApplied);
     expect(after.onboardingCompleted).toBe(false);
-    expect(after.ageConfirmedAt).toEqual(before.ageConfirmedAt);
+    expect(after.isAdult).toBe(true);
+    expect(after.ageAnsweredAt).toEqual(before.ageAnsweredAt);
   });
 
   test('a faked presetsApplied does not stop the real presets being created', async () => {

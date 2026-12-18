@@ -13,7 +13,7 @@ function validRegistration(overrides = {}) {
     email: 'asha@example.com',
     password: PASSWORD,
     timeZone: 'Asia/Kolkata',
-    ageConfirmed: true,
+    isAdult: true,
     ...overrides,
   };
 }
@@ -39,6 +39,7 @@ function userShape(overrides = {}) {
     profiles: [],
     attendanceThreshold: 75,
     onboardingCompleted: false,
+    isAdult: true,
     ...overrides,
   };
 }

@@ -7,8 +7,8 @@ export async function fetchCurrentUser() {
   return data.user;
 }
 
-export async function registerAccount({ name, email, password, timeZone, ageConfirmed }) {
-  const body = { name, email, password, timeZone, ageConfirmed };
+export async function registerAccount({ name, email, password, timeZone, isAdult }) {
+  const body = { name, email, password, timeZone, isAdult };
   const { data } = await apiRequest('/auth/register', { method: 'POST', body });
   return data.user;
 }

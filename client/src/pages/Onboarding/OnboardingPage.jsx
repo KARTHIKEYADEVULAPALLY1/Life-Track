@@ -19,7 +19,13 @@ const MEAL_IDS = MEALS.map((meal) => meal.id);
 
 const PROFILES = [
   { id: 'student', label: 'Student', adds: 'Adds your timetable and attendance tracking.' },
-  { id: 'medicine', label: 'Medicine', adds: 'Adds medicine reminders and prescription upload.' },
+  {
+    id: 'medicine',
+    label: 'Medicine',
+    adds: 'Adds medicine reminders and prescription upload.',
+    // Prescription reading is for adults only, so others are not promised it.
+    addsWithoutUpload: 'Adds medicine reminders.',
+  },
   {
     id: 'skinHair',
     label: 'Skin & Hair',
@@ -146,7 +152,7 @@ export default function OnboardingPage() {
               key={profile.id}
               id={`profile-${profile.id}`}
               label={profile.label}
-              description={profile.adds}
+              description={user.isAdult ? profile.adds : profile.addsWithoutUpload || profile.adds}
               checked={profiles.includes(profile.id)}
               onChange={(isOn) => toggleProfile(profile.id, isOn)}
               card

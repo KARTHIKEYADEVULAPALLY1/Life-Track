@@ -65,6 +65,14 @@ export function OnboardingOnly() {
   );
 }
 
+// Prescription reading: only for adults (the Gemini API terms require users of the
+// AI feature to be 18 or older). Sits inside AppOnly, so a user is always signed in here.
+// The server enforces the same rule; this only keeps the screen out of reach.
+export function AdultOnly() {
+  const { user } = useAuth();
+  return user.isAdult ? <Outlet /> : <Navigate to="/reminders" replace />;
+}
+
 // The app itself: only for a signed-in user who has finished onboarding.
 export function AppOnly() {
   const { user } = useAuth();
