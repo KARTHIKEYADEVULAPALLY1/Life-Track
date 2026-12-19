@@ -200,7 +200,7 @@ The script deletes and recreates only that demo account and its data, and refuse
 
 ![Today on a phone](docs/screenshots/mobile.png)
 
-Demo video: (link to be added)
+Screenshots of every main screen are shown above. A live walkthrough can be given in the interview.
 
 ## 9. API overview
 
